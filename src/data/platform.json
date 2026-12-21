@@ -1,0 +1,84 @@
+{
+ "partners": [
+  {
+   "id": "pa1",
+   "kind": "vendor",
+   "name": "Vendeur A (exemple)",
+   "phone": "00 00 00 01",
+   "region": "Ouagadougou",
+   "species": [
+    "broiler"
+   ],
+   "description": "Mangeoires, abreuvoirs, éleveuses",
+   "model": "ad",
+   "fee": 10000,
+   "visible": true,
+   "contacts": 31,
+   "paid": true
+  },
+  {
+   "id": "pa2",
+   "kind": "vendor",
+   "name": "Vendeur B (exemple)",
+   "phone": "00 00 00 02",
+   "region": "Bobo-Dioulasso",
+   "species": [
+    "catfish"
+   ],
+   "description": "Épuisettes, kits d’eau, bâches",
+   "model": "commission",
+   "fee": 5,
+   "visible": true,
+   "contacts": 18,
+   "paid": false
+  },
+  {
+   "id": "pa3",
+   "kind": "buyer",
+   "name": "Acheteur C (exemple)",
+   "phone": "00 00 00 03",
+   "region": "Koubri",
+   "species": [
+    "broiler"
+   ],
+   "description": "Restauration, à partir de 50 poulets",
+   "model": "ad",
+   "fee": 5000,
+   "visible": true,
+   "contacts": 9,
+   "paid": false
+  },
+  {
+   "id": "pa4",
+   "kind": "buyer",
+   "name": "Mareyeuse D (exemple)",
+   "phone": "00 00 00 04",
+   "region": "Bama",
+   "species": [
+    "catfish"
+   ],
+   "description": "Achat de silures vivants",
+   "model": "ad",
+   "fee": 5000,
+   "visible": false,
+   "contacts": 0,
+   "paid": false
+  }
+ ],
+ "subscriptions": [
+  {
+   "id": "su1",
+   "farmId": "f-koubri",
+   "plan": "pro",
+   "offsetUntil": 330,
+   "reference": "MM-0001 (exemple)"
+  },
+  {
+   "id": "su2",
+   "farmId": "f-bama",
+   "plan": "business",
+   "offsetUntil": 6,
+   "reference": "Espèces"
+  }
+ ]
+}

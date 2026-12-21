@@ -1,0 +1,1305 @@
+[
+ {
+  "id": "e1",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "death",
+  "quantity": 2,
+  "offset": -21,
+  "time": "07:00",
+  "by": "u-agent"
+ },
+ {
+  "id": "e2",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "death",
+  "quantity": 1,
+  "offset": -20,
+  "time": "07:00",
+  "by": "u-agent"
+ },
+ {
+  "id": "e3",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "death",
+  "quantity": 1,
+  "offset": -19,
+  "time": "07:00",
+  "by": "u-agent"
+ },
+ {
+  "id": "e4",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "death",
+  "quantity": 1,
+  "offset": -17,
+  "time": "07:00",
+  "by": "u-agent"
+ },
+ {
+  "id": "e5",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "death",
+  "quantity": 1,
+  "offset": -13,
+  "time": "07:00",
+  "by": "u-agent"
+ },
+ {
+  "id": "e6",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "death",
+  "quantity": 1,
+  "offset": -8,
+  "time": "07:00",
+  "by": "u-agent"
+ },
+ {
+  "id": "e7",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "death",
+  "quantity": 1,
+  "offset": -4,
+  "time": "07:00",
+  "by": "u-agent"
+ },
+ {
+  "id": "e8",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "death",
+  "quantity": 2,
+  "offset": -1,
+  "time": "07:00",
+  "by": "u-agent"
+ },
+ {
+  "id": "e9",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "death",
+  "quantity": 2,
+  "offset": 0,
+  "time": "07:00",
+  "by": "u-agent"
+ },
+ {
+  "id": "e10",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "weighing",
+  "quantity": 20,
+  "offset": -21,
+  "time": "08:00",
+  "by": "u-agent",
+  "data": {
+   "weightG": 42
+  }
+ },
+ {
+  "id": "e11",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "weighing",
+  "quantity": 20,
+  "offset": -14,
+  "time": "08:00",
+  "by": "u-agent",
+  "data": {
+   "weightG": 170
+  }
+ },
+ {
+  "id": "e12",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "weighing",
+  "quantity": 20,
+  "offset": -7,
+  "time": "08:00",
+  "by": "u-agent",
+  "data": {
+   "weightG": 430
+  }
+ },
+ {
+  "id": "e13",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "weighing",
+  "quantity": 20,
+  "offset": 0,
+  "time": "08:00",
+  "by": "u-agent",
+  "data": {
+   "weightG": 860
+  }
+ },
+ {
+  "id": "e14",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 13,
+  "offset": -21,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e15",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 15,
+  "offset": -20,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e16",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 16,
+  "offset": -19,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e17",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 18,
+  "offset": -18,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e18",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 19,
+  "offset": -17,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e19",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 21,
+  "offset": -16,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e20",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 22,
+  "offset": -15,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e21",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 24,
+  "offset": -14,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e22",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 25,
+  "offset": -13,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e23",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 27,
+  "offset": -12,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e24",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 28,
+  "offset": -11,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e25",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 30,
+  "offset": -10,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e26",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 31,
+  "offset": -9,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e27",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 33,
+  "offset": -8,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e28",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 34,
+  "offset": -7,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e29",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 36,
+  "offset": -6,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e30",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 37,
+  "offset": -5,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e31",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 39,
+  "offset": -4,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e32",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 40,
+  "offset": -3,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e33",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 42,
+  "offset": -2,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e34",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "feeding",
+  "quantity": 43,
+  "offset": -1,
+  "time": "16:30",
+  "by": "u-agent"
+ },
+ {
+  "id": "e35",
+  "farmId": "f-koubri",
+  "batchId": "b-c03",
+  "type": "sick",
+  "quantity": 3,
+  "offset": 0,
+  "time": "07:05",
+  "by": "u-agent"
+ },
+ {
+  "id": "e36",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "death",
+  "quantity": 40,
+  "offset": -70,
+  "time": "07:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e37",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "death",
+  "quantity": 60,
+  "offset": -61,
+  "time": "07:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e38",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "death",
+  "quantity": 70,
+  "offset": -48,
+  "time": "07:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e39",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "death",
+  "quantity": 60,
+  "offset": -30,
+  "time": "07:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e40",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "death",
+  "quantity": 35,
+  "offset": -12,
+  "time": "07:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e41",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "death",
+  "quantity": 15,
+  "offset": -3,
+  "time": "07:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e42",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "weighing",
+  "quantity": 30,
+  "offset": -75,
+  "time": "07:00",
+  "by": "u-agent2",
+  "data": {
+   "weightG": 3
+  }
+ },
+ {
+  "id": "e43",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "weighing",
+  "quantity": 30,
+  "offset": -61,
+  "time": "07:00",
+  "by": "u-agent2",
+  "data": {
+   "weightG": 9
+  }
+ },
+ {
+  "id": "e44",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "weighing",
+  "quantity": 30,
+  "offset": -47,
+  "time": "07:00",
+  "by": "u-agent2",
+  "data": {
+   "weightG": 22
+  }
+ },
+ {
+  "id": "e45",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "weighing",
+  "quantity": 30,
+  "offset": -33,
+  "time": "07:00",
+  "by": "u-agent2",
+  "data": {
+   "weightG": 41
+  }
+ },
+ {
+  "id": "e46",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "weighing",
+  "quantity": 30,
+  "offset": -19,
+  "time": "07:00",
+  "by": "u-agent2",
+  "data": {
+   "weightG": 62
+  }
+ },
+ {
+  "id": "e47",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "weighing",
+  "quantity": 30,
+  "offset": -5,
+  "time": "07:00",
+  "by": "u-agent2",
+  "data": {
+   "weightG": 85
+  }
+ },
+ {
+  "id": "e48",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 3.6,
+  "offset": -30,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e49",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -30,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.0,
+   "ph": 7.4,
+   "o2": 3.6,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e50",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 3.6,
+  "offset": -29,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e51",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -29,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.5,
+   "ph": 7.5,
+   "o2": 3.8000000000000003,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e52",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 3.7,
+  "offset": -28,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e53",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -28,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 24.0,
+   "ph": 7.2,
+   "o2": 4.0,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e54",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 3.8,
+  "offset": -27,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e55",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -27,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.0,
+   "ph": 7.3,
+   "o2": 4.2,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e56",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 3.8,
+  "offset": -26,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e57",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -26,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.5,
+   "ph": 7.4,
+   "o2": 4.4,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e58",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 3.9,
+  "offset": -25,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e59",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -25,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 24.0,
+   "ph": 7.5,
+   "o2": 3.6,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e60",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 3.9,
+  "offset": -24,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e61",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -24,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.0,
+   "ph": 7.2,
+   "o2": 3.8000000000000003,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e62",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.0,
+  "offset": -23,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e63",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -23,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.5,
+   "ph": 7.3,
+   "o2": 4.0,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e64",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.0,
+  "offset": -22,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e65",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -22,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 24.0,
+   "ph": 7.4,
+   "o2": 4.2,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e66",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.0,
+  "offset": -21,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e67",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -21,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.0,
+   "ph": 7.5,
+   "o2": 4.4,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e68",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.1,
+  "offset": -20,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e69",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -20,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.5,
+   "ph": 7.2,
+   "o2": 3.6,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e70",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.2,
+  "offset": -19,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e71",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -19,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 24.0,
+   "ph": 7.3,
+   "o2": 3.8000000000000003,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e72",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.2,
+  "offset": -18,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e73",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -18,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.0,
+   "ph": 7.4,
+   "o2": 4.0,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e74",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.2,
+  "offset": -17,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e75",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -17,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.5,
+   "ph": 7.5,
+   "o2": 4.2,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e76",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.3,
+  "offset": -16,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e77",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -16,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 24.0,
+   "ph": 7.2,
+   "o2": 4.4,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e78",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.3,
+  "offset": -15,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e79",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -15,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.0,
+   "ph": 7.3,
+   "o2": 3.6,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e80",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.4,
+  "offset": -14,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e81",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -14,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.5,
+   "ph": 7.4,
+   "o2": 3.8000000000000003,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e82",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.5,
+  "offset": -13,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e83",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -13,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 24.0,
+   "ph": 7.5,
+   "o2": 4.0,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e84",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.5,
+  "offset": -12,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e85",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -12,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.0,
+   "ph": 7.2,
+   "o2": 4.2,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e86",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.5,
+  "offset": -11,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e87",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -11,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.5,
+   "ph": 7.3,
+   "o2": 4.4,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e88",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.6,
+  "offset": -10,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e89",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -10,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 24.0,
+   "ph": 7.4,
+   "o2": 3.6,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e90",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.7,
+  "offset": -9,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e91",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -9,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.0,
+   "ph": 7.5,
+   "o2": 3.8000000000000003,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e92",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.7,
+  "offset": -8,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e93",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -8,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.5,
+   "ph": 7.2,
+   "o2": 4.0,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e94",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.8,
+  "offset": -7,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e95",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -7,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 24.0,
+   "ph": 7.3,
+   "o2": 4.2,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e96",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.8,
+  "offset": -6,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e97",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -6,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.0,
+   "ph": 7.4,
+   "o2": 4.4,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e98",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.8,
+  "offset": -5,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e99",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -5,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.5,
+   "ph": 7.5,
+   "o2": 3.6,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e100",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 4.9,
+  "offset": -4,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e101",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -4,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 24.0,
+   "ph": 7.2,
+   "o2": 3.8000000000000003,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e102",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 5.0,
+  "offset": -3,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e103",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -3,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.0,
+   "ph": 7.3,
+   "o2": 4.0,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e104",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 5.0,
+  "offset": -2,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e105",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -2,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 23.5,
+   "ph": 7.4,
+   "o2": 4.2,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e106",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "feeding",
+  "quantity": 5.1,
+  "offset": -1,
+  "time": "17:00",
+  "by": "u-agent2"
+ },
+ {
+  "id": "e107",
+  "farmId": "f-koubri",
+  "batchId": "b-b02",
+  "type": "water",
+  "quantity": 1,
+  "offset": -1,
+  "time": "07:30",
+  "by": "u-agent2",
+  "data": {
+   "temp": 24.0,
+   "ph": 7.5,
+   "o2": 4.4,
+   "color": "vert"
+  }
+ },
+ {
+  "id": "e108",
+  "farmId": "f-bama",
+  "batchId": "b-m01",
+  "type": "death",
+  "quantity": 420,
+  "offset": -60,
+  "time": "07:00",
+  "by": "u-admin"
+ },
+ {
+  "id": "e109",
+  "farmId": "f-bama",
+  "batchId": "b-m01",
+  "type": "weighing",
+  "quantity": 30,
+  "offset": -7,
+  "time": "07:00",
+  "by": "u-admin",
+  "data": {
+   "weightG": 160
+  }
+ }
+]

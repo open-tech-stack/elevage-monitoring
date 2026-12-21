@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Élevage Manager — frontend
 
-## Getting Started
+Next.js 16 · React 19 · TypeScript · Tailwind CSS 4. Données locales en JSON, sans backend pour l’instant.
 
-First, run the development server:
-
+## Lancer
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+```
+Node.js 20.9 ou plus récent.
+
+## Comptes de démonstration
+| Rôle | Téléphone | Code |
+|---|---|---|
+| Propriétaire | 70000001 | 111111 |
+| Superviseur | 70000002 | 222222 |
+| Agent volaille | 70000003 | 333333 |
+| Agent poisson | 70000004 | 444444 |
+| Open Numeric | 70000009 | 999999 |
+
+Ouvrez deux ou trois onglets avec des rôles différents : la session est propre à chaque onglet, les données sont partagées.
+Exemple : l’agent envoie une tâche → le superviseur la voit dans « Validations » → il valide ou refuse → l’agent est notifié, le stock et le journal du lot sont mis à jour.
+
+Les données de démonstration sont datées par rapport au jour du premier lancement. « Réinitialiser les données » (page de connexion) repart de zéro.
+
+## Organisation
+```
+src/
+  types/            modèles du domaine
+  data/             données JSON (deux élevages : poulets de chair et silures)
+  lib/              calculs, planification, dates
+  lib/api/          client, endpoints, faux serveur (mock/)
+  services/         appels métier utilisés par les écrans
+  context/          thème, session, ferme, messages
+  hooks/            lecture et écriture « API »
+  config/           menus et libellés
+  components/       ui, layout, features
+  app/              routes (/login, /onboarding, /[role]/…)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Brancher le backend
+1. `src/lib/api/endpoints.ts` liste les routes à exposer.
+2. Dans `src/lib/api/client.ts`, remplacer l’appel au faux serveur par `fetch`.
+3. Remplacer `subscribeDb` (hooks/useApi.ts) par un WebSocket ou SSE.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`src/lib/api/mock/` montre les règles attendues côté serveur (droits par rôle, effets d’une validation).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Limites de cette version
+- La synchronisation entre rôles fonctionne entre onglets d’un même navigateur, pas entre appareils.
+- Les droits et les codes sont simulés dans le navigateur : ce n’est pas une sécurité réelle.
+- L’assistant IA répond par des règles ; aucun modèle n’est connecté.
+- Contenus techniques (courbes, rations, protocoles, guides) à faire valider par un technicien ou un vétérinaire.

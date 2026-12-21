@@ -1,0 +1,99 @@
+[
+ {
+  "id": "b-c03",
+  "farmId": "f-koubri",
+  "species": "broiler",
+  "code": "C-03",
+  "name": "Bande de fin d’année",
+  "building": "Poulailler 1",
+  "startOffset": -21,
+  "initialCount": 500,
+  "status": "active",
+  "params": {
+   "priceYoung": 500,
+   "priceFeed": 400,
+   "salePrice": 3000,
+   "saleDay": 45
+  }
+ },
+ {
+  "id": "b-b02",
+  "farmId": "f-koubri",
+  "species": "catfish",
+  "code": "B-02",
+  "name": "Silures bassin 2",
+  "building": "Bassin 2",
+  "startOffset": -75,
+  "initialCount": 2000,
+  "status": "active",
+  "params": {
+   "priceYoung": 50,
+   "priceFeed": 600,
+   "salePrice": 1800,
+   "saleDay": 168
+  }
+ },
+ {
+  "id": "b-c02",
+  "farmId": "f-koubri",
+  "species": "broiler",
+  "code": "C-02",
+  "name": "Bande précédente",
+  "building": "Poulailler 1",
+  "startOffset": -90,
+  "initialCount": 500,
+  "status": "closed",
+  "params": {
+   "priceYoung": 500,
+   "priceFeed": 400,
+   "salePrice": 2900,
+   "saleDay": 45
+  },
+  "summary": {
+   "mortalityPct": 5.2,
+   "finalWeightG": 1920,
+   "fcr": 2.1,
+   "margin": 164000
+  }
+ },
+ {
+  "id": "b-b01",
+  "farmId": "f-koubri",
+  "species": "catfish",
+  "code": "B-01",
+  "name": "Silures bassin 1",
+  "building": "Bassin 1",
+  "startOffset": -270,
+  "initialCount": 1500,
+  "status": "closed",
+  "params": {
+   "priceYoung": 50,
+   "priceFeed": 580,
+   "salePrice": 1700,
+   "saleDay": 168
+  },
+  "summary": {
+   "mortalityPct": 32,
+   "finalWeightG": 285,
+   "fcr": 1.7,
+   "margin": 61000
+  }
+ },
+ {
+  "id": "b-m01",
+  "farmId": "f-bama",
+  "species": "catfish",
+  "code": "M-01",
+  "name": "Bama bassin A",
+  "building": "Bassin A",
+  "startOffset": -120,
+  "initialCount": 3000,
+  "status": "active",
+  "params": {
+   "priceYoung": 50,
+   "priceFeed": 600,
+   "salePrice": 1800,
+   "saleDay": 168
+  }
+ }
+]

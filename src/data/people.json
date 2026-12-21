@@ -1,0 +1,77 @@
+{
+ "payslips": [
+  {
+   "id": "p1",
+   "farmId": "f-koubri",
+   "userId": "u-sup",
+   "salary": 75000,
+   "advance": 0,
+   "bonus": 5000,
+   "paid": false
+  },
+  {
+   "id": "p2",
+   "farmId": "f-koubri",
+   "userId": "u-agent",
+   "salary": 45000,
+   "advance": 10000,
+   "bonus": 3000,
+   "paid": false
+  },
+  {
+   "id": "p3",
+   "farmId": "f-koubri",
+   "userId": "u-agent2",
+   "salary": 45000,
+   "advance": 0,
+   "bonus": 0,
+   "paid": false
+  }
+ ],
+ "notifications": [
+  {
+   "id": "n1",
+   "userId": "u-admin",
+   "farmId": "f-koubri",
+   "title": "Stock bas : aliment chair",
+   "body": "Environ 4 jours restants.",
+   "at": "08:00",
+   "read": false,
+   "level": "warning",
+   "href": "stock"
+  },
+  {
+   "id": "n2",
+   "userId": "u-admin",
+   "farmId": "f-koubri",
+   "title": "Incident ouvert sur C-03",
+   "body": "2 morts signalés par Awa.",
+   "at": "07:06",
+   "read": false,
+   "level": "urgent",
+   "href": "incidents"
+  },
+  {
+   "id": "n3",
+   "userId": "u-sup",
+   "farmId": "f-koubri",
+   "title": "Incident ouvert sur C-03",
+   "body": "2 morts signalés par Awa.",
+   "at": "07:06",
+   "read": false,
+   "level": "urgent",
+   "href": "incidents"
+  },
+  {
+   "id": "n4",
+   "userId": "u-agent",
+   "farmId": "f-koubri",
+   "title": "Tâches du jour prêtes",
+   "body": "Commencez par l’aliment du matin.",
+   "at": "06:00",
+   "read": false,
+   "level": "info",
+   "href": ""
+  }
+ ]
+}

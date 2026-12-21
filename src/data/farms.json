@@ -1,0 +1,43 @@
+[
+ {
+  "id": "f-koubri",
+  "name": "Ferme Koubri",
+  "region": "Centre · Koubri",
+  "water": "Forage",
+  "power": "Solaire",
+  "level": "Débutant",
+  "species": [
+   "broiler",
+   "catfish"
+  ],
+  "ownerId": "u-admin",
+  "settings": {
+   "dayStart": "06:00",
+   "lateAfterHours": 2,
+   "lowStockDays": 5,
+   "mortalityAlertPct": 0.4,
+   "supervisorSeesMargin": false,
+   "gpsOnProof": true
+  }
+ },
+ {
+  "id": "f-bama",
+  "name": "Ferme Bama",
+  "region": "Hauts-Bassins · Bama",
+  "water": "Canal d’irrigation",
+  "power": "Réseau",
+  "level": "Intermédiaire",
+  "species": [
+   "catfish"
+  ],
+  "ownerId": "u-admin",
+  "settings": {
+   "dayStart": "06:00",
+   "lateAfterHours": 2,
+   "lowStockDays": 5,
+   "mortalityAlertPct": 0.4,
+   "supervisorSeesMargin": false,
+   "gpsOnProof": true
+  }
+ }
+]

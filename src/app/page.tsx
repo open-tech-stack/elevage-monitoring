@@ -1,38 +1,18 @@
-'use client'
+'use client';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/context/AuthContext';
+import { homeOf } from '@/config/navigation';
+import { Skeleton } from '@/components/ui';
 
-import { SidebarProvider } from '@/components/providers/SidebarProvider'
-import DashboardLayout from '@/components/layout/DashboardLayout'
-import UserProfileCard from '@/components/dashboard/UserProfileCard'
-import FarmInfoCard from '@/components/dashboard/FarmInfoCard'
-import DailyTasks from '@/components/dashboard/DailyTasks'
-import AnimalTracking from '@/components/dashboard/AnimalTracking'
-import Predictions from '@/components/dashboard/Predictions'
-import Marketplace from '@/components/dashboard/Marketplace'
-import IoTIntegration from '@/components/dashboard/IoTIntegration'
-
-export default function Home() {
-  return (
-    <SidebarProvider>
-      <DashboardLayout>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left Column */}
-          <div className="space-y-6">
-            <UserProfileCard />
-            <FarmInfoCard />
-            <DailyTasks />
-          </div>
-          
-          {/* Right Column */}
-          <div className="lg:col-span-2 space-y-6">
-            <AnimalTracking />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Predictions />
-              <Marketplace />
-            </div>
-            <IoTIntegration />
-          </div>
-        </div>
-      </DashboardLayout>
-    </SidebarProvider>
-  )
+export default function Index() {
+  const { ready, me, role, farmId } = useAuth();
+  const router = useRouter();
+  useEffect(() => {
+    if (!ready) return;
+    if (!me) router.replace('/login');
+    else if (role !== 'platform' && !farmId) router.replace('/onboarding');
+    else router.replace(homeOf(role!));
+  }, [ready, me, role, farmId, router]);
+  return <main className="mx-auto max-w-4xl p-6"><Skeleton /></main>;
 }

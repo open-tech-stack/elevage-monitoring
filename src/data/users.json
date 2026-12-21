@@ -1,0 +1,43 @@
+[
+ {
+  "id": "u-admin",
+  "name": "Adama Sawadogo",
+  "phone": "70000001",
+  "code": "111111",
+  "language": "fr",
+  "active": true
+ },
+ {
+  "id": "u-sup",
+  "name": "Issa Ouédraogo",
+  "phone": "70000002",
+  "code": "222222",
+  "language": "fr",
+  "active": true
+ },
+ {
+  "id": "u-agent",
+  "name": "Awa Compaoré",
+  "phone": "70000003",
+  "code": "333333",
+  "language": "fr",
+  "active": true
+ },
+ {
+  "id": "u-agent2",
+  "name": "Paul Kaboré",
+  "phone": "70000004",
+  "code": "444444",
+  "language": "fr",
+  "active": true
+ },
+ {
+  "id": "u-open",
+  "name": "Open Numeric",
+  "phone": "70000009",
+  "code": "999999",
+  "language": "fr",
+  "active": true,
+  "isPlatform": true
+ }
+]

@@ -1,0 +1,750 @@
+[
+ {
+  "id": "g-prep",
+  "species": "broiler",
+  "title": "Préparer le poulailler avant les poussins",
+  "category": "Démarrage",
+  "minutes": 8,
+  "level": "Débutant",
+  "summary": "Nettoyage, désinfection, vide sanitaire et matériel.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "Pourquoi préparer ?",
+    "body": "Les microbes de l’ancienne bande restent dans la litière, les murs et le matériel. Un local propre et reposé protège les poussins."
+   },
+   {
+    "title": "Les étapes",
+    "body": "Dans l’ordre :",
+    "steps": [
+     "Retirer toute la litière et l’éloigner du bâtiment",
+     "Balayer puis laver sols, murs et matériel",
+     "Désinfecter avec un produit autorisé, en suivant la notice",
+     "Laisser sécher et reposer (vide sanitaire)",
+     "Poser une litière sèche",
+     "Tester le chauffage, l’eau et l’éclairage la veille"
+    ]
+   },
+   {
+    "title": "Matériel à vérifier",
+    "body": "Mangeoires, abreuvoirs, éleveuse, thermomètres, balance, pédiluve à l’entrée."
+   }
+  ],
+  "quiz": [
+   {
+    "question": "Que fait-on de l’ancienne litière ?",
+    "options": [
+     "On la garde dessous",
+     "On la retire loin du bâtiment",
+     "On l’arrose"
+    ],
+    "answer": 1,
+    "explain": "Elle contient des microbes et des parasites."
+   },
+   {
+    "question": "Quand tester le chauffage ?",
+    "options": [
+     "La veille de l’arrivée",
+     "Après l’arrivée",
+     "Jamais"
+    ],
+    "answer": 0,
+    "explain": "Un problème découvert la veille peut encore être réparé."
+   }
+  ]
+ },
+ {
+  "id": "g-arrival",
+  "species": "broiler",
+  "title": "Accueillir les poussins",
+  "category": "Démarrage",
+  "minutes": 6,
+  "level": "Débutant",
+  "summary": "Chaleur, eau puis aliment dès l’arrivée.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "Avant d’ouvrir les cartons",
+    "body": "L’éleveuse est allumée, la température sous l’éleveuse est d’environ 32 à 33 °C, l’eau est prête."
+   },
+   {
+    "title": "À l’arrivée",
+    "body": "",
+    "steps": [
+     "Compter les poussins et noter les morts",
+     "Tremper le bec de quelques poussins dans l’eau",
+     "Distribuer l’aliment de démarrage",
+     "Observer leur répartition sous la chaleur"
+    ]
+   },
+   {
+    "title": "Lire le comportement",
+    "body": "Serrés sous l’éleveuse : ils ont froid. Éloignés et haletants : ils ont chaud. Bien répartis : la température convient."
+   }
+  ],
+  "quiz": [
+   {
+    "question": "Les poussins sont serrés sous l’éleveuse. Que se passe-t-il ?",
+    "options": [
+     "Ils ont trop chaud",
+     "Ils ont froid",
+     "Tout va bien"
+    ],
+    "answer": 1,
+    "explain": "Ils cherchent la chaleur."
+   },
+   {
+    "question": "Que donne-t-on en premier ?",
+    "options": [
+     "L’eau",
+     "Un médicament",
+     "Du maïs entier"
+    ],
+    "answer": 0,
+    "explain": "L’eau d’abord, puis l’aliment."
+   }
+  ],
+  "simulation": {
+   "title": "Simulation : la première nuit",
+   "steps": [
+    {
+     "situation": "21 h : les poussins sont entassés sous l’éleveuse et piaillent.",
+     "choices": [
+      {
+       "label": "Baisser le chauffage",
+       "good": false,
+       "feedback": "Ils auraient encore plus froid."
+      },
+      {
+       "label": "Augmenter la chaleur et surveiller",
+       "good": true,
+       "feedback": "Oui. Vérifiez après quelques minutes leur répartition."
+      },
+      {
+       "label": "Ne rien faire",
+       "good": false,
+       "feedback": "L’entassement peut provoquer des étouffements."
+      }
+     ]
+    },
+    {
+     "situation": "Un abreuvoir est renversé et la litière est mouillée.",
+     "choices": [
+      {
+       "label": "Retirer la litière mouillée et remettre de l’eau propre",
+       "good": true,
+       "feedback": "Oui : l’humidité favorise les maladies."
+      },
+      {
+       "label": "Couvrir avec de la litière sèche sans rien retirer",
+       "good": false,
+       "feedback": "L’humidité reste dessous."
+      },
+      {
+       "label": "Attendre demain",
+       "good": false,
+       "feedback": "Les poussins ne doivent pas manquer d’eau."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "g-feed",
+  "species": "broiler",
+  "title": "Nourrir les poulets de chair",
+  "category": "Alimentation",
+  "minutes": 7,
+  "level": "Débutant",
+  "summary": "Ration, phases et gaspillage.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "Trois phases",
+    "body": "Démarrage, croissance puis finition. L’aliment change avec l’âge ; les changements sont progressifs."
+   },
+   {
+    "title": "Distribuer",
+    "body": "",
+    "steps": [
+     "Vérifier que la mangeoire est propre",
+     "Peser la ration prévue",
+     "Répartir dans toutes les mangeoires",
+     "Noter la quantité dans l’application"
+    ]
+   },
+   {
+    "title": "Signaux d’alerte",
+    "body": "Une baisse brusque de consommation est souvent le premier signe d’un problème : chaleur, eau, maladie."
+   }
+  ],
+  "quiz": [
+   {
+    "question": "La consommation chute brusquement. Que faire ?",
+    "options": [
+     "Attendre une semaine",
+     "Vérifier l’eau, la chaleur et signaler",
+     "Doubler la ration"
+    ],
+    "answer": 1,
+    "explain": "La chute de consommation est un signal précoce."
+   }
+  ]
+ },
+ {
+  "id": "g-water",
+  "species": "broiler",
+  "title": "L’eau et les abreuvoirs",
+  "category": "Hygiène",
+  "minutes": 4,
+  "level": "Débutant",
+  "summary": "Une eau propre chaque jour.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "Nettoyer chaque matin",
+    "body": "",
+    "steps": [
+     "Vider l’eau restante",
+     "Brosser l’intérieur",
+     "Rincer",
+     "Remplir avec de l’eau propre"
+    ]
+   },
+   {
+    "title": "Hauteur",
+    "body": "Le bord de l’abreuvoir suit la taille des sujets : cela évite de mouiller la litière."
+   }
+  ],
+  "quiz": [
+   {
+    "question": "À quelle fréquence nettoie-t-on les abreuvoirs ?",
+    "options": [
+     "Chaque jour",
+     "Chaque mois"
+    ],
+    "answer": 0,
+    "explain": "L’eau sale transmet vite les maladies."
+   }
+  ]
+ },
+ {
+  "id": "g-health",
+  "species": "broiler",
+  "title": "Vaccination et biosécurité",
+  "category": "Santé",
+  "minutes": 9,
+  "level": "Intermédiaire",
+  "summary": "Protéger la bande, avec le vétérinaire.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "La règle",
+    "body": "Le programme vaccinal, les produits et les doses sont fixés par un vétérinaire. L’application rappelle et trace ; elle ne prescrit pas."
+   },
+   {
+    "title": "Le jour du vaccin",
+    "body": "",
+    "steps": [
+     "Préparer les produits au frais",
+     "Suivre la voie et la dose de l’ordonnance",
+     "Noter l’heure et la personne",
+     "Photographier l’ordonnance"
+    ]
+   },
+   {
+    "title": "Biosécurité",
+    "body": "Pédiluve, visiteurs limités, morts retirés avec des gants, pas d’animaux étrangers dans le bâtiment."
+   },
+   {
+    "title": "Délai d’attente",
+    "body": "Après certains traitements, on ne vend pas avant une date précise. L’application bloque la vente."
+   }
+  ],
+  "quiz": [
+   {
+    "question": "Qui fixe la dose d’un traitement ?",
+    "options": [
+     "L’agent",
+     "Le vétérinaire",
+     "Le voisin"
+    ],
+    "answer": 1,
+    "explain": "Seule une prescription fait foi."
+   }
+  ]
+ },
+ {
+  "id": "g-weigh",
+  "species": "broiler",
+  "title": "Peser un échantillon",
+  "category": "Suivi",
+  "minutes": 5,
+  "level": "Débutant",
+  "summary": "Suivre la croissance chaque semaine.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "Méthode",
+    "body": "",
+    "steps": [
+     "Mettre la balance à zéro avec la caisse vide",
+     "Prendre 20 sujets au hasard, pas seulement les plus calmes",
+     "Noter le poids total et le nombre",
+     "Remettre les sujets sans les brusquer"
+    ]
+   },
+   {
+    "title": "Lire le résultat",
+    "body": "L’application calcule le poids moyen et le compare à l’objectif du jour."
+   }
+  ],
+  "quiz": [
+   {
+    "question": "20 poulets pèsent 17 kg au total. Poids moyen ?",
+    "options": [
+     "850 g",
+     "1,7 kg",
+     "340 g"
+    ],
+    "answer": 0,
+    "explain": "17 000 g ÷ 20 = 850 g."
+   }
+  ],
+  "simulation": {
+   "title": "Simulation : la pesée",
+   "steps": [
+    {
+     "situation": "Vous devez prendre 20 sujets. Lesquels ?",
+     "choices": [
+      {
+       "label": "Les plus gros, près de la porte",
+       "good": false,
+       "feedback": "La moyenne serait trop haute."
+      },
+      {
+       "label": "Au hasard, à plusieurs endroits",
+       "good": true,
+       "feedback": "Oui : l’échantillon représente la bande."
+      },
+      {
+       "label": "Les plus petits",
+       "good": false,
+       "feedback": "La moyenne serait trop basse."
+      }
+     ]
+    },
+    {
+     "situation": "La moyenne est 10 % sous l’objectif.",
+     "choices": [
+      {
+       "label": "Vérifier aliment, eau, chaleur et santé, puis prévenir",
+       "good": true,
+       "feedback": "Oui. On cherche la cause avant d’agir."
+      },
+      {
+       "label": "Donner un antibiotique",
+       "good": false,
+       "feedback": "Jamais sans vétérinaire."
+      },
+      {
+       "label": "Ignorer",
+       "good": false,
+       "feedback": "Le retard se rattrape mal."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "g-sick",
+  "species": "broiler",
+  "title": "Reconnaître un problème de santé",
+  "category": "Santé",
+  "minutes": 7,
+  "level": "Débutant",
+  "summary": "Les signes et les bons gestes.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "Signes à surveiller",
+    "body": "Sujets isolés, plumes ébouriffées, respiration bruyante, diarrhée, baisse d’appétit, morts."
+   },
+   {
+    "title": "Gestes immédiats",
+    "body": "",
+    "steps": [
+     "Isoler les sujets atteints",
+     "Retirer les morts avec des gants",
+     "Vérifier eau, chaleur, litière",
+     "Signaler dans l’application avec photo",
+     "Appeler le vétérinaire"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "question": "Deux poulets sont morts ce matin. Première action ?",
+    "options": [
+     "Acheter un antibiotique au marché",
+     "Signaler et isoler",
+     "Attendre demain"
+    ],
+    "answer": 1,
+    "explain": "On signale tout de suite et on appelle le vétérinaire."
+   }
+  ],
+  "simulation": {
+   "title": "Simulation : mortalité du matin",
+   "steps": [
+    {
+     "situation": "Vous trouvez 2 poulets morts.",
+     "choices": [
+      {
+       "label": "Les jeter derrière le bâtiment",
+       "good": false,
+       "feedback": "Risque de contamination."
+      },
+      {
+       "label": "Mettre des gants, retirer, compter et signaler",
+       "good": true,
+       "feedback": "Oui, et prenez une photo."
+      },
+      {
+       "label": "Ne rien dire",
+       "good": false,
+       "feedback": "Le superviseur doit savoir."
+      }
+     ]
+    },
+    {
+     "situation": "Trois autres sujets sont abattus.",
+     "choices": [
+      {
+       "label": "Les mettre à part et appeler le vétérinaire",
+       "good": true,
+       "feedback": "Oui. Le vétérinaire décide du traitement."
+      },
+      {
+       "label": "Donner le reste d’un ancien médicament",
+       "good": false,
+       "feedback": "Dose et produit inadaptés : danger."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "g-pond",
+  "species": "catfish",
+  "title": "Préparer un bassin et mettre en charge",
+  "category": "Démarrage",
+  "minutes": 9,
+  "level": "Débutant",
+  "summary": "Du bassin vide aux alevins.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "Préparer",
+    "body": "",
+    "steps": [
+     "Vider et laisser sécher",
+     "Réparer les digues",
+     "Poser les grilles d’arrivée et de vidange",
+     "Remettre en eau et attendre la coloration verte légère"
+    ]
+   },
+   {
+    "title": "Choisir la densité",
+    "body": "En monoculture, de l’ordre de 10 alevins par m². Plus dense demande plus d’aliment et de surveillance."
+   },
+   {
+    "title": "Acclimater",
+    "body": "Poser le sac dans le bassin une vingtaine de minutes, ajouter un peu d’eau du bassin, puis libérer doucement."
+   }
+  ],
+  "quiz": [
+   {
+    "question": "Pourquoi acclimater les alevins ?",
+    "options": [
+     "Pour éviter le choc de température",
+     "Pour les nourrir"
+    ],
+    "answer": 0,
+    "explain": "Un écart brusque peut les tuer."
+   }
+  ],
+  "simulation": {
+   "title": "Simulation : mise en charge",
+   "steps": [
+    {
+     "situation": "L’eau du sac est à 24 °C, celle du bassin à 29 °C.",
+     "choices": [
+      {
+       "label": "Verser directement",
+       "good": false,
+       "feedback": "Choc thermique."
+      },
+      {
+       "label": "Laisser flotter le sac puis mélanger progressivement",
+       "good": true,
+       "feedback": "Oui."
+      },
+      {
+       "label": "Attendre la nuit dans le sac",
+       "good": false,
+       "feedback": "L’oxygène s’épuise."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "g-waterq",
+  "species": "catfish",
+  "title": "Qualité de l’eau",
+  "category": "Suivi",
+  "minutes": 8,
+  "level": "Intermédiaire",
+  "summary": "Température, pH, oxygène et couleur.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "Repères",
+    "body": "Température 20 à 30 °C, pH 6,5 à 8, oxygène d’au moins 3 mg/L."
+   },
+   {
+    "title": "Mesurer",
+    "body": "",
+    "steps": [
+     "Toujours au même endroit et à la même heure",
+     "Noter température, pH, oxygène",
+     "Observer la couleur et le comportement"
+    ]
+   },
+   {
+    "title": "Si ça va mal",
+    "body": "Poissons à la surface qui cherchent l’air : apporter de l’eau neuve, arrêter de nourrir, prévenir."
+   }
+  ],
+  "quiz": [
+   {
+    "question": "Les poissons nagent en surface, bouche ouverte. Que faire ?",
+    "options": [
+     "Nourrir davantage",
+     "Apporter de l’eau neuve et arrêter de nourrir",
+     "Attendre"
+    ],
+    "answer": 1,
+    "explain": "Ils manquent d’oxygène."
+   }
+  ],
+  "simulation": {
+   "title": "Simulation : eau trouble",
+   "steps": [
+    {
+     "situation": "Le matin, l’eau est vert très foncé et l’oxygène mesuré est 2,4 mg/L.",
+     "choices": [
+      {
+       "label": "Donner la ration normale",
+       "good": false,
+       "feedback": "La digestion consomme de l’oxygène."
+      },
+      {
+       "label": "Arrêter de nourrir, renouveler une partie de l’eau, prévenir",
+       "good": true,
+       "feedback": "Oui."
+      },
+      {
+       "label": "Ajouter du fumier",
+       "good": false,
+       "feedback": "Cela aggrave la situation."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "g-fishfeed",
+  "species": "catfish",
+  "title": "Nourrir les silures",
+  "category": "Alimentation",
+  "minutes": 6,
+  "level": "Débutant",
+  "summary": "Deux repas, au même endroit.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "La ration",
+    "body": "Elle dépend de la biomasse : effectif estimé multiplié par le poids moyen, puis par un taux qui baisse avec la taille."
+   },
+   {
+    "title": "Distribuer",
+    "body": "",
+    "steps": [
+     "Matin et soir aux mêmes heures",
+     "Au même endroit",
+     "Jeter par petites poignées",
+     "Arrêter si les poissons ne montent plus"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "question": "1 700 poissons de 100 g, ration 3 % : combien par jour ?",
+    "options": [
+     "5,1 kg",
+     "51 kg",
+     "0,5 kg"
+    ],
+    "answer": 0,
+    "explain": "170 kg de biomasse × 3 % = 5,1 kg."
+   }
+  ]
+ },
+ {
+  "id": "g-sample",
+  "species": "catfish",
+  "title": "La pêche de contrôle",
+  "category": "Suivi",
+  "minutes": 6,
+  "level": "Intermédiaire",
+  "summary": "Mesurer la croissance et recalculer la ration.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "Toutes les deux semaines",
+    "body": "",
+    "steps": [
+     "Pêcher un échantillon tôt le matin",
+     "Compter et peser 30 poissons",
+     "Remettre à l’eau rapidement",
+     "Noter le résultat : la ration est recalculée"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "question": "Quand pêche-t-on de préférence ?",
+    "options": [
+     "À midi en plein soleil",
+     "Tôt le matin"
+    ],
+    "answer": 1,
+    "explain": "Il fait plus frais, le stress est moindre."
+   }
+  ]
+ },
+ {
+  "id": "g-app",
+  "species": "all",
+  "title": "Utiliser l’application",
+  "category": "Application",
+  "minutes": 5,
+  "level": "Débutant",
+  "summary": "Les gestes essentiels selon votre rôle.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "Agent",
+    "body": "Ouvrez Aujourd’hui, faites les tâches dans l’ordre, ajoutez une preuve, envoyez."
+   },
+   {
+    "title": "Superviseur",
+    "body": "Validez les retours, demandez de refaire si besoin, traitez les incidents."
+   },
+   {
+    "title": "Propriétaire",
+    "body": "Surveillez le tableau de bord, les finances et l’équipe."
+   }
+  ],
+  "quiz": [
+   {
+    "question": "Une tâche a été refusée. Que faire ?",
+    "options": [
+     "L’ignorer",
+     "Lire le commentaire et la refaire"
+    ],
+    "answer": 1,
+    "explain": "Le commentaire explique quoi corriger."
+   }
+  ]
+ }
+]

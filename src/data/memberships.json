@@ -1,0 +1,51 @@
+[
+ {
+  "id": "m1",
+  "userId": "u-admin",
+  "farmId": "f-koubri",
+  "role": "admin",
+  "scopeType": "farm",
+  "scopeRefs": [],
+  "active": true
+ },
+ {
+  "id": "m2",
+  "userId": "u-admin",
+  "farmId": "f-bama",
+  "role": "admin",
+  "scopeType": "farm",
+  "scopeRefs": [],
+  "active": true
+ },
+ {
+  "id": "m3",
+  "userId": "u-sup",
+  "farmId": "f-koubri",
+  "role": "supervisor",
+  "scopeType": "farm",
+  "scopeRefs": [],
+  "active": true
+ },
+ {
+  "id": "m4",
+  "userId": "u-agent",
+  "farmId": "f-koubri",
+  "role": "agent",
+  "scopeType": "batch",
+  "scopeRefs": [
+   "b-c03"
+  ],
+  "active": true
+ },
+ {
+  "id": "m5",
+  "userId": "u-agent2",
+  "farmId": "f-koubri",
+  "role": "agent",
+  "scopeType": "species",
+  "scopeRefs": [
+   "catfish"
+  ],
+  "active": true
+ }
+]

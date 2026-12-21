@@ -1,0 +1,60 @@
+{
+ "items": [
+  {
+   "id": "s1",
+   "farmId": "f-koubri",
+   "species": "broiler",
+   "name": "Aliment chair",
+   "unit": "kg",
+   "qty": 180,
+   "dailyUse": 45,
+   "unitCost": 400
+  },
+  {
+   "id": "s2",
+   "farmId": "f-koubri",
+   "species": "catfish",
+   "name": "Aliment poisson",
+   "unit": "kg",
+   "qty": 210,
+   "dailyUse": 5.1,
+   "unitCost": 600
+  },
+  {
+   "id": "s3",
+   "farmId": "f-bama",
+   "species": "catfish",
+   "name": "Aliment poisson",
+   "unit": "kg",
+   "qty": 90,
+   "dailyUse": 9,
+   "unitCost": 600
+  }
+ ],
+ "moves": [
+  {
+   "id": "mv1",
+   "farmId": "f-koubri",
+   "itemId": "s1",
+   "qty": 400,
+   "offset": -7,
+   "label": "Achat noté"
+  },
+  {
+   "id": "mv2",
+   "farmId": "f-koubri",
+   "itemId": "s2",
+   "qty": 200,
+   "offset": -18,
+   "label": "Achat noté"
+  },
+  {
+   "id": "mv3",
+   "farmId": "f-koubri",
+   "itemId": "s1",
+   "qty": 420,
+   "offset": -23,
+   "label": "Achat noté"
+  }
+ ]
+}

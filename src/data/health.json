@@ -1,0 +1,57 @@
+{
+ "treatments": [
+  {
+   "id": "tr1",
+   "farmId": "f-koubri",
+   "batchId": "b-c03",
+   "product": "Produit prescrit (voir ordonnance)",
+   "prescriber": "Vétérinaire",
+   "offset": -4,
+   "withdrawalDays": 10,
+   "note": "Ordonnance jointe (simulation)."
+  }
+ ],
+ "incidents": [
+  {
+   "id": "i1",
+   "farmId": "f-koubri",
+   "batchId": "b-c03",
+   "type": "Mortalité",
+   "severity": "urgent",
+   "status": "open",
+   "openedBy": "u-agent",
+   "offset": 0,
+   "time": "07:05",
+   "messages": [
+    {
+     "by": "u-agent",
+     "at": "07:05",
+     "text": "Deux poulets morts ce matin, quelques-uns abattus."
+    },
+    {
+     "by": "u-sup",
+     "at": "07:12",
+     "text": "Mets les faibles à part et envoie une photo."
+    }
+   ],
+   "checklist": [
+    {
+     "label": "Isoler les sujets atteints",
+     "done": true
+    },
+    {
+     "label": "Retirer les morts avec des gants",
+     "done": true
+    },
+    {
+     "label": "Vérifier eau, chaleur et litière",
+     "done": false
+    },
+    {
+     "label": "Appeler le vétérinaire",
+     "done": false
+    }
+   ]
+  }
+ ]
+}

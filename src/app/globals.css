@@ -1,42 +1,45 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: 222.2 84% 4.9%;
-  --foreground: 210 40% 98%;
-  --card: 222.2 84% 4.9%;
-  --card-foreground: 210 40% 98%;
-  --primary: 142.1 70.6% 45.3%;
-  --primary-foreground: 144.9 80.4% 10%;
-  --secondary: 217.2 32.6% 17.5%;
-  --secondary-foreground: 210 40% 98%;
-  --muted: 217.2 32.6% 17.5%;
-  --muted-foreground: 215 20.2% 65.1%;
-  --accent: 217.2 32.6% 17.5%;
-  --accent-foreground: 210 40% 98%;
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 210 40% 98%;
-  --border: 217.2 32.6% 17.5%;
+  --bg: #f5f6f1; --surface: #ffffff; --surface-2: #eef0e8; --border: #dfe3d8;
+  --fg: #16201a; --muted: #5c6b60; --primary: #1c6b46; --primary-fg: #ffffff; --primary-soft: #e2f1e8;
+  --accent: #b96a12; --accent-soft: #fbeedb; --danger: #bc3527; --danger-soft: #fbe6e3;
+  --warn: #99660a; --warn-soft: #fbf0d2; --info: #1d63a8; --info-soft: #e3eefa;
+  color-scheme: light;
 }
-
+.dark {
+  --bg: #0e1411; --surface: #161e19; --surface-2: #1f2923; --border: #2c3a31;
+  --fg: #e8efe9; --muted: #98aa9e; --primary: #4cc489; --primary-fg: #06210f; --primary-soft: #16362a;
+  --accent: #eea347; --accent-soft: #3a2a14; --danger: #f2776a; --danger-soft: #3d1d1a;
+  --warn: #e8b64a; --warn-soft: #372a10; --info: #6fb1ee; --info-soft: #152c43;
+  color-scheme: dark;
+}
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-surface-2: var(--surface-2); --color-line: var(--border);
+  --color-fg: var(--fg); --color-muted: var(--muted); --color-primary: var(--primary); --color-primary-fg: var(--primary-fg);
+  --color-primary-soft: var(--primary-soft); --color-accent: var(--accent); --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger); --color-danger-soft: var(--danger-soft); --color-warn: var(--warn); --color-warn-soft: var(--warn-soft);
+  --color-info: var(--info); --color-info-soft: var(--info-soft);
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --animate-in: rise .25s ease-out backwards;
+  --animate-fade: fade .2s ease-out backwards;
+  --animate-slide: slide .25s cubic-bezier(.2,.8,.2,1) backwards;
 }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: none; } }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-* {
-  border-color: hsl(var(--border));
-}
-
-body {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-  color: hsl(var(--foreground));
-}
+body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); transition: background-color .2s, color .2s; -webkit-font-smoothing: antialiased; }
+button, a, input, select, textarea { transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, transform .15s; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.field { width: 100%; border: 1px solid var(--border); background: var(--surface); color: var(--fg); border-radius: .65rem; padding: .55rem .75rem; font-size: .9rem; min-height: 2.6rem; }
+.field:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px var(--primary-soft); }
+.recharts-cartesian-axis-tick-value { fill: var(--muted); font-size: 11px; }
+.recharts-cartesian-grid line { stroke: var(--border); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media print { aside, header, nav, .no-print { display: none !important; } body { background: #fff; } }
+/* Les éléments de grille peuvent rétrécir : évite le défilement horizontal sur mobile. */
+@layer base { .grid > * { min-width: 0; } }
