@@ -32,11 +32,16 @@ export const navigation: Record<Role, NavItem[]> = {
     n('assistant', 'Assistant IA', Bot), n('notifications', 'Notifications', Bell),
   ],
   platform: [
-    n('overview', 'Vue d’ensemble', LayoutDashboard, '', true), n('subscriptions', 'Abonnements', CreditCard, '', true), n('partners', 'Partenaires', Store, '', true),
-    n('templates', 'Modèles d’élevage', CheckSquare), n('guides', 'Guides validés', BookOpen), n('ai', 'Assistant IA', Bot),
-    n('users', 'Utilisateurs', ShieldCheck, '', true), n('settings', 'Mon compte', Settings),
+    n('overview', 'Vue d’ensemble', LayoutDashboard, 'Pilotage', true), n('farms', 'Fermes', Building2, 'Pilotage', true), n('audit', 'Journal d’audit', History, 'Pilotage'),
+    n('subscriptions', 'Abonnements', CreditCard, 'Clients', true), n('plans', 'Formules', Layers, 'Clients'), n('users', 'Utilisateurs', ShieldCheck, 'Clients', true),
+    n('guides', 'Guides et cours', BookOpen, 'Contenu', true), n('templates', 'Modèles d’élevage', CheckSquare, 'Contenu'), n('partners', 'Partenaires', Store, 'Contenu'),
+    n('ai', 'Assistant IA', Bot, 'Technique'), n('messages', 'Messages et SMS', Megaphone, 'Technique'), n('automations', 'Automatisations', Activity, 'Technique'),
+    n('announcements', 'Annonces et alertes', Bell, 'Technique'), n('system', 'Réglages par défaut', Calculator, 'Technique'), n('settings', 'Mon compte', Settings, 'Compte'),
   ],
 };
+import type { FeatureKey } from '@/types';
+/** Écrans soumis à une fonctionnalité de la formule. */
+export const featureOfPath: Record<string, FeatureKey> = { assistant: 'assistant', finance: 'finance', simulator: 'simulator', payroll: 'payroll', reports: 'reports', partners: 'partners' };
 export const homeOf = (role: Role) => `/${role}/${navigation[role][0].path}`;
 
 /** Écrans accessibles sans être dans le menu. */

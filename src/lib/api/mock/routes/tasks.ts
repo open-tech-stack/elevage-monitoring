@@ -1,6 +1,6 @@
 import type { Task, TaskProof } from '@/types';
 import type { Ctx, Route } from '../core';
-import { find, inScope, logTask, managers, notify, required, requireMember } from '../core';
+import { find, inScope, logActivity, logTask, managers, notify, required, requireMember } from '../core';
 import { ApiError } from '../../errors';
 import { endpoints as e } from '../../endpoints';
 import { addDays, today, uid } from '@/lib/date';
@@ -66,6 +66,7 @@ export const taskRoutes: Route[] = [
       if (task.category === 'weighing' && !(proof.count! > 0 && proof.totalKg! > 0)) throw new ApiError(422, 'Indiquez le nombre pesé et le poids total.');
     }
     task.proof = proof;
+    logActivity(ctx.db, user.id, task.farmId, 'task');
     task.comment = undefined;
     const direct = member.role !== 'agent' || !task.proofRequired;
     task.status = direct ? 'done' : 'submitted';

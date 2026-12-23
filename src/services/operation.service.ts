@@ -1,5 +1,7 @@
 import { request } from '@/lib/api/client';
 import { endpoints } from '@/lib/api/endpoints';
+import { httpProvider } from '@/lib/ai/providers';
+import type { PlatformConfig } from '@/types';
 
 type Input = Record<string, unknown>;
 export const operationService = {
@@ -13,6 +15,15 @@ export const operationService = {
   readNotifications: (ids?: string[]) => request('POST', endpoints.notifications, { ids }),
   saveProgress: (guideId: string, score?: number) => request('POST', endpoints.progress, { guideId, score }),
   contactPartner: (id: string) => request('POST', endpoints.partnerContact(id)),
-  ask: (farmId: string, text: string) => request('POST', endpoints.assistant(farmId), { text }),
+  /** Simulé : réponse du faux serveur. Réel : appel du fournisseur configuré, puis enregistrement de la réponse. */
+  ask: async (farmId: string, text: string) => {
+    const res = await request<{ live: boolean; config?: PlatformConfig['ai']; context?: string }>('POST', endpoints.assistant(farmId), { text });
+    if (!res.live) return res;
+    let reply: { text: string; sources: string[] };
+    try { reply = await httpProvider(res.config!).ask(text, res.context!); }
+    catch { reply = { text: 'Le service d’IA n’est pas joignable pour le moment. Réessayez plus tard.', sources: [] }; }
+    await request('POST', endpoints.assistantReply(farmId), reply);
+    return reply;
+  },
   rate: (id: string, rating: 'up' | 'down') => request('PATCH', endpoints.aiRating(id), { rating }),
 };

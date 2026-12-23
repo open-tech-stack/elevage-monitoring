@@ -29,7 +29,7 @@ export function handle(method: string, path: string, body: unknown, userId: stri
     if (!params) continue;
     const db = readDb();
     const before = JSON.stringify(db);
-    const result = handler({ db, userId, params, body: body ?? {} });
+    const result = handler({ db, userId, params, body: body ?? {}, method });
     if (JSON.stringify(db) !== before) writeDb(db);
     return result === undefined ? null : JSON.parse(JSON.stringify(result));
   }

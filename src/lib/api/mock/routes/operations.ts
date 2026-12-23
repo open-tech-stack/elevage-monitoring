@@ -1,5 +1,5 @@
 import type { Route } from '../core';
-import { audit, batchFor, find, managers, notify, positive, required, requireMember, requireUser } from '../core';
+import { audit, batchFor, find, managers, notify, positive, required, requireFeature, requireMember, requireUser } from '../core';
 import { ApiError } from '../../errors';
 import { endpoints as e } from '../../endpoints';
 import { addDays, money, nowTime, today, uid } from '@/lib/date';
@@ -8,6 +8,7 @@ import { applyEvent } from '../effects';
 export const operationRoutes: Route[] = [
   ['POST', e.transactions(':farmId'), (ctx) => {
     const { user, member } = requireMember(ctx, ctx.params.farmId, ['admin', 'supervisor']);
+    requireFeature(ctx.db, ctx.params.farmId, 'finance');
     const { db, body: b } = ctx;
     const type = b.type === 'income' ? 'income' : 'expense';
     if (type === 'income' && member.role !== 'admin') throw new ApiError(403, 'Seul le propriétaire note les ventes.');
@@ -88,6 +89,7 @@ export const operationRoutes: Route[] = [
   ['POST', e.payslip(':id'), (ctx) => {
     const slip = find(ctx.db.payslips, ctx.params.id, 'Fiche');
     const { user } = requireMember(ctx, slip.farmId, ['admin']);
+    requireFeature(ctx.db, slip.farmId, 'payroll');
     const { advance, bonus, pay } = ctx.body;
     if (slip.paid) throw new ApiError(409, 'Déjà payé.');
     if (advance !== undefined) slip.advance = Math.max(0, Number(advance));

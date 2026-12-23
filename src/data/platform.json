@@ -80,5 +80,190 @@
    "offsetUntil": 6,
    "reference": "Espèces"
   }
- ]
+ ],
+ "plans": [
+  {
+   "id": "discovery",
+   "name": "Découverte",
+   "priceMonthly": 0,
+   "limits": {
+    "farms": 1,
+    "supervisors": 0,
+    "agents": 1,
+    "batches": 1,
+    "aiQuota": 10
+   },
+   "features": {
+    "assistant": true,
+    "finance": false,
+    "simulator": false,
+    "payroll": false,
+    "reports": false,
+    "partners": false,
+    "exports": false
+   }
+  },
+  {
+   "id": "standard",
+   "name": "Standard",
+   "priceMonthly": 5000,
+   "limits": {
+    "farms": 1,
+    "supervisors": 1,
+    "agents": 3,
+    "batches": 3,
+    "aiQuota": 60
+   },
+   "features": {
+    "assistant": true,
+    "finance": true,
+    "simulator": true,
+    "payroll": false,
+    "reports": true,
+    "partners": true,
+    "exports": false
+   }
+  },
+  {
+   "id": "pro",
+   "name": "Pro",
+   "priceMonthly": 12000,
+   "limits": {
+    "farms": 2,
+    "supervisors": 3,
+    "agents": 10,
+    "batches": 10,
+    "aiQuota": 200
+   },
+   "features": {
+    "assistant": true,
+    "finance": true,
+    "simulator": true,
+    "payroll": true,
+    "reports": true,
+    "partners": true,
+    "exports": true
+   }
+  },
+  {
+   "id": "business",
+   "name": "Business",
+   "priceMonthly": 30000,
+   "limits": {
+    "farms": 10,
+    "supervisors": 20,
+    "agents": 60,
+    "batches": 100,
+    "aiQuota": 600
+   },
+   "features": {
+    "assistant": true,
+    "finance": true,
+    "simulator": true,
+    "payroll": true,
+    "reports": true,
+    "partners": true,
+    "exports": true
+   }
+  }
+ ],
+ "config": {
+  "ai": {
+   "mode": "simulated",
+   "provider": "Fournisseur à choisir",
+   "endpoint": "https://api.exemple.com/v1/chat",
+   "model": "modele-a-definir",
+   "apiKey": "",
+   "systemPrompt": "Tu es l’assistant d’une plateforme de suivi d’élevage. Réponds en français simple, uniquement à partir des données de la ferme et des guides validés fournis. Ne modifie rien. Ne donne jamais de médicament ni de dose : renvoie vers le vétérinaire. En cas d’urgence sanitaire, demande de signaler et d’appeler un professionnel.",
+   "temperature": 0.2,
+   "maxTokens": 600
+  },
+  "sms": {
+   "mode": "simulated",
+   "enabled": true,
+   "provider": "Fournisseur à choisir",
+   "sender": "ELEVAGE",
+   "endpoint": "https://sms.exemple.com/send",
+   "apiKey": ""
+  },
+  "defaults": {
+   "dayStart": "06:00",
+   "lateAfterHours": 2,
+   "lowStockDays": 5,
+   "mortalityAlertPct": 0.4,
+   "supervisorSeesMargin": false,
+   "gpsOnProof": true
+  },
+  "status": [
+   {
+    "id": "api",
+    "name": "Interface applicative",
+    "state": "ok"
+   },
+   {
+    "id": "db",
+    "name": "Base de données",
+    "state": "ok"
+   },
+   {
+    "id": "notif",
+    "name": "Notifications",
+    "state": "ok"
+   },
+   {
+    "id": "sms",
+    "name": "Envoi de messages",
+    "state": "ok"
+   },
+   {
+    "id": "ai",
+    "name": "Assistant IA",
+    "state": "ok"
+   }
+  ]
+ },
+ "automations": [
+  {
+   "id": "au1",
+   "name": "Relance des tâches en retard",
+   "description": "Prévient l’agent concerné quand une tâche dépasse le délai de retard de sa ferme.",
+   "trigger": "Toutes les 30 minutes",
+   "action": "Notification à l’agent et au superviseur",
+   "enabled": true,
+   "lastRun": null,
+   "lastResult": "Jamais exécutée"
+  },
+  {
+   "id": "au2",
+   "name": "Alerte stock bas",
+   "description": "Prévient le propriétaire quand l’aliment couvre moins de jours que le seuil.",
+   "trigger": "Chaque jour à 07:00",
+   "action": "Notification au propriétaire",
+   "enabled": true,
+   "lastRun": null,
+   "lastResult": "Jamais exécutée"
+  },
+  {
+   "id": "au3",
+   "name": "Abonnement bientôt expiré",
+   "description": "Prévient le propriétaire 15 jours avant l’échéance.",
+   "trigger": "Chaque jour à 08:00",
+   "action": "Notification et message au propriétaire",
+   "enabled": true,
+   "lastRun": null,
+   "lastResult": "Jamais exécutée"
+  },
+  {
+   "id": "au4",
+   "name": "Agents inactifs",
+   "description": "Signale au propriétaire les agents sans connexion depuis 3 jours.",
+   "trigger": "Chaque jour à 18:00",
+   "action": "Notification au propriétaire",
+   "enabled": false,
+   "lastRun": null,
+   "lastResult": "Jamais exécutée"
+  }
+ ],
+ "announcements": [],
+ "outbox": []
 }

@@ -2,13 +2,13 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Bell, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
+import { Bell, Lock, LogOut, Megaphone, Menu, Moon, Sun, X } from 'lucide-react';
 import { navigation, homeOf } from '@/config/navigation';
 import { roleLabel } from '@/config/labels';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { cx } from '@/components/ui';
-import type { Role } from '@/types';
+import type { Announcement, Role } from '@/types';
 
 export function Logo() {
   return (
@@ -27,12 +27,14 @@ export function ThemeToggle() {
   );
 }
 
-export function AppShell({ role, unread = 0, badges = {}, children }: { role: Role; unread?: number; badges?: Record<string, number>; children: React.ReactNode }) {
+const bannerTone = { info: 'border-info/40 bg-info-soft', warning: 'border-warn/40 bg-warn-soft', critical: 'border-danger/50 bg-danger-soft' } as const;
+
+export function AppShell({ role, unread = 0, badges = {}, banners, hidden = [], children }: { role: Role; unread?: number; badges?: Record<string, number>; banners?: { announcements: Announcement[]; lockReason: string | null }; hidden?: string[]; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const { me, farmId, switchFarm, logout } = useAuth();
-  const items = navigation[role];
+  const items = navigation[role].filter((i) => !hidden.includes(i.path));
   const active = (path: string) => pathname === `/${role}/${path}` || pathname.startsWith(`/${role}/${path}/`);
   const bottom = items.filter((i) => i.bottom);
 
@@ -92,7 +94,15 @@ export function AppShell({ role, unread = 0, badges = {}, children }: { role: Ro
           )}
         </div>
       </header>
-      <main key={pathname} className="animate-fade mx-auto max-w-6xl px-3 py-5 pb-24 sm:px-6 lg:pb-10">{children}</main>
+      <main key={pathname} className="animate-fade mx-auto max-w-6xl px-3 py-5 pb-24 sm:px-6 lg:pb-10">
+        {banners?.announcements.map((a) => (
+          <div key={a.id} role="alert" className={cx('mb-3 flex items-start gap-3 rounded-xl border p-3 text-sm', bannerTone[a.level])}>
+            <Megaphone className="mt-0.5 size-4 shrink-0" /><span><b>{a.title}.</b> {a.body}</span>
+          </div>
+        ))}
+        {banners?.lockReason && <div role="alert" className="mb-3 flex items-start gap-3 rounded-xl border border-danger/50 bg-danger-soft p-3 text-sm font-semibold"><Lock className="mt-0.5 size-4 shrink-0" />{banners.lockReason}</div>}
+        {children}
+      </main>
       <nav aria-label="Raccourcis" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
         {bottom.map((item) => (
           <Link key={item.path} href={`/${role}/${item.path}`} className={cx('relative flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-semibold', active(item.path) ? 'text-primary' : 'text-muted')}>

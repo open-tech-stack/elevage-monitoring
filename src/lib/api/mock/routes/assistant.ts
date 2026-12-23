@@ -1,12 +1,11 @@
 import type { Database } from '@/types';
 import type { Route } from '../core';
-import { find, inScope, required, requireMember, requireUser, stamp } from '../core';
+import { find, inScope, logActivity, planOf, required, requireFeature, requireMember, requireUser, stamp } from '../core';
 import { ApiError } from '../../errors';
 import { endpoints as e } from '../../endpoints';
 import { batchStats, finance, forecast, stockDays } from '@/lib/calc';
 import { fmtDate, money, num, today, uid } from '@/lib/date';
 
-export const AI_QUOTA = { discovery: 10, pro: 200, business: 600 } as const;
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
 
 /** Assistant SIMULÉ : règles sur les données de la ferme. Il ne modifie rien et ne donne ni médicament ni dose. */
@@ -43,18 +42,47 @@ function answer(db: Database, farmId: string, userId: string, question: string):
   return { text: 'Je réponds sur vos tâches, vos lots, la croissance, le stock, la vente, et à partir des guides validés. Reformulez votre question ou demandez à votre responsable.', sources: [] };
 }
 
+const MEDICINE = /medicament|antibiotique|dose|soigner|vermifuge|vaccin|posologie|injecter/;
+const REFUSAL = 'Je ne peux pas proposer de médicament ni de dose. Isolez les sujets atteints, signalez-le dans l’application et appelez votre vétérinaire : seule son ordonnance fait foi.';
+
+/** Contexte factuel remis au modèle réel : données de la ferme et guides, jamais les finances d'un agent. */
+function contextFor(db: Database, farmId: string, userId: string) {
+  const member = db.memberships.find((m) => m.userId === userId && m.farmId === farmId)!;
+  const batches = db.batches.filter((b) => b.farmId === farmId && b.status === 'active' && inScope(member, b));
+  const lines = batches.map((b) => { const s = batchStats(b, db.events, db.templates.find((t) => t.code === b.species)!); return `Lot ${b.code} (${b.species}) jour ${s.day}: ${s.present} présents, mortalité ${s.mortalityPct.toFixed(1)} %, poids ${s.weightG} g, objectif ${s.targetG} g.`; });
+  const tasks = db.tasks.filter((t) => t.farmId === farmId && t.date === today() && t.status !== 'done' && (member.role !== 'agent' || t.assigneeId === userId)).slice(0, 10).map((t) => `${t.time} ${t.title}`);
+  const stock = db.stock.filter((s) => s.farmId === farmId).map((s) => `${s.name}: ${s.qty} ${s.unit} (~${stockDays(s)} j)`);
+  const guides = db.guides.filter((g) => g.published).map((g) => `[${g.verification.status}] ${g.title}: ${g.sections.map((x) => x.body).join(' ').slice(0, 300)}`);
+  return [`Rôle de l'utilisateur: ${member.role}.`, ...lines, `Tâches du jour: ${tasks.join('; ') || 'aucune'}`, `Stock: ${stock.join('; ')}`, 'Guides:', ...guides].join('\n');
+}
+
 export const assistantRoutes: Route[] = [
   ['POST', e.assistant(':farmId'), (ctx) => {
     const { user } = requireMember(ctx, ctx.params.farmId);
+    requireFeature(ctx.db, ctx.params.farmId, 'assistant');
     const text = required(ctx.body.text, 'La question');
-    const plan = ctx.db.subscriptions.find((s) => s.farmId === ctx.params.farmId)?.plan ?? 'discovery';
+    const plan = planOf(ctx.db, ctx.params.farmId);
     const month = today().slice(0, 7);
     const used = ctx.db.aiMessages.filter((m) => m.farmId === ctx.params.farmId && m.role === 'user' && m.at.startsWith(month)).length;
-    if (used >= AI_QUOTA[plan]) throw new ApiError(429, 'Quota de questions atteint pour ce mois.');
+    if (used >= plan.limits.aiQuota) throw new ApiError(429, `Quota de ${plan.limits.aiQuota} questions atteint ce mois-ci (formule ${plan.name}).`);
     ctx.db.aiMessages.push({ id: uid('ai'), userId: user.id, farmId: ctx.params.farmId, role: 'user', text, at: stamp() });
-    const reply = answer(ctx.db, ctx.params.farmId, user.id, text);
+    logActivity(ctx.db, user.id, ctx.params.farmId, 'ai');
+    const live = ctx.db.config.ai.mode === 'live' && !MEDICINE.test(norm(text));
+    if (live) {
+      const { apiKey, ...ai } = ctx.db.config.ai;
+      return { live: true, config: { ...ai, apiKey }, context: contextFor(ctx.db, ctx.params.farmId, user.id) };
+    }
+    const reply = MEDICINE.test(norm(text)) ? { text: REFUSAL, sources: ['Règle de sécurité'] } : answer(ctx.db, ctx.params.farmId, user.id, text);
     ctx.db.aiMessages.push({ id: uid('ai'), userId: user.id, farmId: ctx.params.farmId, role: 'assistant', at: stamp(), ...reply });
-    return reply;
+    return { live: false, ...reply };
+  }],
+  ['POST', e.assistantReply(':farmId'), (ctx) => {
+    const { user } = requireMember(ctx, ctx.params.farmId);
+    // Garde-fou : même si le modèle répond avec une dose, on ne la transmet pas.
+    const raw = String(ctx.body.text ?? '').slice(0, 4000);
+    const text = /\b\d+([.,]\d+)?\s?(mg|ml|ui|g\/l|mg\/kg)\b/i.test(raw) ? REFUSAL : raw;
+    ctx.db.aiMessages.push({ id: uid('ai'), userId: user.id, farmId: ctx.params.farmId, role: 'assistant', at: stamp(), text, sources: ctx.body.sources ?? ['Modèle IA configuré'] });
+    return { ok: true };
   }],
   ['PATCH', e.aiRating(':id'), (ctx) => {
     requireUser(ctx);

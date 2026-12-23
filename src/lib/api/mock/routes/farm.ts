@@ -1,9 +1,9 @@
 import type { Batch, Farm, SpeciesCode, Database, User } from '@/types';
 import type { Route } from '../core';
-import { audit, batchFor, find, inScope, notify, managers, positive, required, requireMember, requireUser } from '../core';
+import { audit, batchFor, find, inScope, notify, managers, positive, required, requireMember, requireUser, planState, planOf, sendMessage } from '../core';
 import { ApiError } from '../../errors';
 import { endpoints as e } from '../../endpoints';
-import { addDays, today, uid } from '@/lib/date';
+import { addDays, nowTime, today, uid } from '@/lib/date';
 import { generateTasks } from '@/lib/schedule';
 import { dayOfCycle, headcount } from '@/lib/calc';
 import { applyEvent } from '../effects';
@@ -15,6 +15,7 @@ function snapshot(db: Database, farmId: string, userId: string, role: string) {
   const member = db.memberships.find((m) => m.userId === userId && m.farmId === farmId)!;
   // Les tâches d'hier non faites deviennent « ratées ».
   db.tasks.forEach((t) => { if (t.farmId === farmId && t.date < today() && (t.status === 'todo' || t.status === 'rejected')) t.status = 'missed'; });
+  const state = planState(db, farmId);
   const agent = role === 'agent', admin = role === 'admin';
   const seesMargin = admin || (role === 'supervisor' && farm.settings.supervisorSeesMargin);
   const batches = db.batches.filter((b) => b.farmId === farmId && inScope(member, b));
@@ -27,19 +28,21 @@ function snapshot(db: Database, farmId: string, userId: string, role: string) {
     batches: agent ? batches.map((b) => ({ ...b, params: { ...b.params, priceYoung: 0, priceFeed: 0, salePrice: 0 }, summary: undefined })) : batches,
     events: db.events.filter((x) => ids.has(x.batchId)),
     tasks: db.tasks.filter((t) => t.farmId === farmId && (!agent || t.assigneeId === userId || (t.batchId && ids.has(t.batchId)))),
-    transactions: agent ? [] : db.transactions.filter((t) => t.farmId === farmId && (seesMargin || t.type === 'expense')),
+    transactions: agent || !state.plan.features.finance ? [] : db.transactions.filter((t) => t.farmId === farmId && (seesMargin || t.type === 'expense')),
     stock: db.stock.filter((s) => s.farmId === farmId && (!agent || species.has(s.species))).map((s) => (agent ? { ...s, unitCost: 0 } : s)),
     stockMoves: db.stockMoves.filter((m) => m.farmId === farmId),
     treatments: db.treatments.filter((t) => ids.has(t.batchId)),
     incidents: db.incidents.filter((i) => i.farmId === farmId && (!agent || (i.batchId && ids.has(i.batchId)))),
     notifications: db.notifications.filter((n) => n.userId === userId && n.farmId === farmId),
-    payslips: db.payslips.filter((p) => p.farmId === farmId && (admin || p.userId === userId)),
+    payslips: db.payslips.filter((p) => p.farmId === farmId && (admin || p.userId === userId) && (state.plan.features.payroll || !admin)),
     members: members.map((m) => ({ ...m, user: publicUser(db.users.find((u) => u.id === m.userId) as User) })),
     templates: db.templates,
     guides: db.guides.filter((g) => g.published && (g.roles as string[]).includes(role)),
     progress: db.progress.filter((p) => (agent ? p.userId === userId : true)),
-    partners: admin || role === 'supervisor' ? db.partners.filter((p) => p.visible) : [],
-    subscription: db.subscriptions.find((s) => s.farmId === farmId) ?? null,
+    partners: (admin || role === 'supervisor') && state.plan.features.partners ? db.partners.filter((p) => p.visible) : [],
+    subscription: state.sub ?? null,
+    aiMode: db.config.ai.mode, plan: state.plan, locked: state.locked, lockReason: state.lockReason,
+    announcements: db.announcements.filter((a) => a.active && (a.audience === 'all' || a.audience === role)),
     aiMessages: db.aiMessages.filter((m) => m.userId === userId && m.farmId === farmId),
     audit: admin ? db.audit.filter((a) => a.farmId === farmId) : [],
     seesMargin,
@@ -51,6 +54,9 @@ function createBatch(db: Database, farm: Farm, input: any): Batch {
   const template = db.templates.find((t) => t.code === input.species);
   if (!template) throw new ApiError(422, 'Choisissez un type d’élevage.');
   const d = template.defaults;
+  const plan = planOf(db, farm.id);
+  if (db.batches.filter((b) => b.farmId === farm.id && b.status === 'active').length >= plan.limits.batches)
+    throw new ApiError(402, `Limite atteinte : ${plan.limits.batches} lot(s) actif(s) avec la formule ${plan.name}.`);
   const initialCount = Math.round(positive(input.initialCount, 'L’effectif'));
   const prefix = template.code === 'broiler' ? 'C' : 'B';
   const rank = db.batches.filter((b) => b.farmId === farm.id && b.species === template.code).length + 1;
@@ -78,6 +84,10 @@ function addMember(db: Database, farmId: string, input: any) {
   const name = required(input.name, 'Le nom'), phone = cleanPhone(input.phone);
   if (phone.length < 8) throw new ApiError(422, 'Numéro de téléphone invalide.');
   if (!['supervisor', 'agent'].includes(input.role)) throw new ApiError(422, 'Rôle invalide.');
+  const plan = planOf(db, farmId);
+  const count = db.memberships.filter((m) => m.farmId === farmId && m.role === input.role && m.active).length;
+  const max = input.role === 'agent' ? plan.limits.agents : plan.limits.supervisors;
+  if (count >= max) throw new ApiError(402, `Limite atteinte : ${max} ${input.role === 'agent' ? 'agent(s)' : 'superviseur(s)'} avec la formule ${plan.name}.`);
   let user = db.users.find((u) => u.phone === phone);
   let code: string | null = null;
   if (!user) {
@@ -88,6 +98,7 @@ function addMember(db: Database, farmId: string, input: any) {
   if (db.memberships.some((m) => m.userId === user!.id && m.farmId === farmId)) throw new ApiError(409, 'Cette personne fait déjà partie de l’équipe.');
   const agent = input.role === 'agent';
   db.memberships.push({ id: uid('m'), userId: user.id, farmId, role: input.role, scopeType: agent ? input.scopeType || 'farm' : 'farm', scopeRefs: agent ? input.scopeRefs ?? [] : [], active: true });
+  if (code) sendMessage(db, { to: phone, userId: user.id, kind: 'Accès', text: `Bonjour ${name}. Votre accès Élevage Manager est prêt. Téléphone ${phone}, code ${code}.` });
   if (input.salary) db.payslips.push({ id: uid('p'), farmId, userId: user.id, month: today().slice(0, 7), salary: Number(input.salary), advance: 0, bonus: 0, paid: false });
   return { name, phone, code };
 }
@@ -101,17 +112,20 @@ export const farmRoutes: Route[] = [
   ['POST', e.farms, (ctx) => {
     const user = requireUser(ctx);
     const owns = ctx.db.memberships.some((m) => m.userId === user.id && m.role === 'admin');
+    const ownedFarms = ctx.db.memberships.filter((m) => m.userId === user.id && m.role === 'admin' && m.active);
+    const maxFarms = Math.max(1, ...ownedFarms.map((m) => planOf(ctx.db, m.farmId).limits.farms));
+    if (ownedFarms.length >= maxFarms) throw new ApiError(402, `Limite atteinte : ${maxFarms} ferme(s) avec votre formule. Contactez Open Numeric pour évoluer.`);
     const other = ctx.db.memberships.some((m) => m.userId === user.id);
     if (other && !owns) throw new ApiError(403, 'Seul un propriétaire peut créer une ferme.');
     const b = ctx.body;
     const farm: Farm = {
       id: uid('f'), name: required(b.name, 'Le nom de la ferme'), region: required(b.region, 'La localité'), water: b.water || 'Forage', power: b.power || 'Réseau',
       level: b.level || 'Débutant', species: [], ownerId: user.id,
-      settings: { dayStart: '06:00', lateAfterHours: 2, lowStockDays: 5, mortalityAlertPct: 0.4, supervisorSeesMargin: false, gpsOnProof: true },
+      settings: { ...ctx.db.config.defaults }, status: 'active',
     };
     ctx.db.farms.push(farm);
     ctx.db.memberships.push({ id: uid('m'), userId: user.id, farmId: farm.id, role: 'admin', scopeType: 'farm', scopeRefs: [], active: true });
-    ctx.db.subscriptions.push({ id: uid('su'), farmId: farm.id, plan: 'discovery', until: null, reference: '—' });
+    ctx.db.subscriptions.push({ id: uid('su'), farmId: farm.id, plan: 'discovery', status: 'active', until: null, reference: '—', history: [{ at: `${today()} ${nowTime()}`, by: user.id, action: 'Formule Découverte (création de la ferme)' }] });
     const codes = (b.members ?? []).map((m: any) => addMember(ctx.db, farm.id, m));
     for (const input of b.batches ?? []) createBatch(ctx.db, farm, input);
     audit(ctx.db, farm.id, user.id, `Ferme « ${farm.name} » créée`);
@@ -198,6 +212,7 @@ export const farmRoutes: Route[] = [
     if (m.role === 'admin') throw new ApiError(403, 'Action impossible sur le propriétaire.');
     const target = find(ctx.db.users, m.userId);
     target.code = newCode();
+    sendMessage(ctx.db, { to: target.phone, userId: target.id, kind: 'Nouveau code', text: `Bonjour ${target.name}. Votre nouveau code Élevage Manager est ${target.code}.` });
     audit(ctx.db, m.farmId, requireUser(ctx).id, `Nouveau code pour ${target.name}`);
     return { name: target.name, phone: target.phone, code: target.code };
   }],

@@ -23,6 +23,11 @@ Exemple : l’agent envoie une tâche → le superviseur la voit dans « Validat
 
 Les données de démonstration sont datées par rapport au jour du premier lancement. « Réinitialiser les données » (page de connexion) repart de zéro.
 
+## Espace Open Numeric (super admin)
+Connexion avec le compte Open Numeric. Il gère : fermes (détail, usage, suspension), abonnements (activer, changer, prolonger, suspendre, résilier), formules (Découverte, Standard, Pro, Business : limites et fonctions), utilisateurs (créer un propriétaire, bloquer ou réactiver, marquer suspect, nouveau code), guides (création, pièces jointes, statut de vérification), modèles d’élevage, partenaires, configuration de l’IA (mode simulé ou réel) et des SMS (simulés, boîte d’envoi), automatisations, annonces et alertes (incendie, panne, maintenance) affichées en bandeau, réglages par défaut des nouvelles fermes, journal d’audit.
+
+Statuts de vérification des guides : **Vérifié** (vétérinaire avec nom et contact, ou Open Numeric avec justificatif de norme, loi ou standard international), **En attente**, **À vérifier**, **Non vérifié**.
+
 ## Organisation
 ```
 src/
@@ -48,5 +53,6 @@ src/
 ## Limites de cette version
 - La synchronisation entre rôles fonctionne entre onglets d’un même navigateur, pas entre appareils.
 - Les droits et les codes sont simulés dans le navigateur : ce n’est pas une sécurité réelle.
-- L’assistant IA répond par des règles ; aucun modèle n’est connecté.
+- L’assistant IA est simulé par défaut. En mode réel (Open Numeric > Assistant IA), l’appel part du navigateur vers le point d’accès configuré : en production, il passera par une passerelle serveur pour protéger la clé.
+- Les SMS sont simulés : ils sont gardés dans la boîte d’envoi, rien n’est envoyé ni facturé.
 - Contenus techniques (courbes, rations, protocoles, guides) à faire valider par un technicien ou un vétérinaire.

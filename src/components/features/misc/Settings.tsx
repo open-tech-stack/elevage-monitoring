@@ -7,7 +7,7 @@ import { useAction } from '@/hooks/useAction';
 import { farmService } from '@/services/farm.service';
 import { Badge, Button, Card, Field, PageHeader } from '@/components/ui';
 import { resetDb } from '@/lib/api/mock/db';
-import { planLabel, roleLabel } from '@/config/labels';
+import { featureLabel, limitLabel, roleLabel } from '@/config/labels';
 import { fmtDate } from '@/lib/date';
 
 export function AccountCard() {
@@ -48,7 +48,7 @@ function FarmSettings() {
 }
 
 export function Settings() {
-  const { role, subscription } = useFarm();
+  const { role, subscription, plan } = useFarm();
   return (
     <>
       <PageHeader title={role === 'admin' ? 'Paramètres' : 'Mon compte'} />
@@ -56,9 +56,11 @@ export function Settings() {
         <AccountCard />
         {role === 'admin' && <>
           <FarmSettings />
-          <Card title="Abonnement" action={<Badge tone="primary">{planLabel[subscription?.plan ?? 'discovery']}</Badge>}>
+          <Card title="Abonnement" action={<Badge tone="primary">{plan.name}</Badge>}>
             <p className="text-sm">{subscription?.until ? `Valable jusqu’au ${fmtDate(subscription.until, { day: 'numeric', month: 'long', year: 'numeric' })}.` : 'Formule gratuite de découverte.'}</p>
-            <p className="mt-1 text-xs text-muted">Référence : {subscription?.reference}. Le règlement se fait en dehors de l’application ; Open Numeric active ensuite la formule.</p>
+            <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">{(Object.keys(limitLabel) as (keyof typeof plan.limits)[]).map((k) => <li key={k} className="flex justify-between"><span className="text-muted">{limitLabel[k]}</span><b>{plan.limits[k]}</b></li>)}</ul>
+            <ul className="mt-2 space-y-0.5 text-xs">{(Object.keys(featureLabel) as (keyof typeof plan.features)[]).map((k) => <li key={k} className={plan.features[k] ? '' : 'text-muted line-through'}>{plan.features[k] ? '✓' : '✕'} {featureLabel[k]}</li>)}</ul>
+            <p className="mt-2 text-xs text-muted">Référence : {subscription?.reference}. Le règlement se fait en dehors de l’application ; Open Numeric active ensuite la formule.</p>
           </Card>
         </>}
       </div>

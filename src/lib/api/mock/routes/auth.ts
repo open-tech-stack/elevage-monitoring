@@ -1,5 +1,5 @@
 import type { Route } from '../core';
-import { requireUser, required } from '../core';
+import { requireUser, required, logActivity, stamp } from '../core';
 import { ApiError } from '../../errors';
 import { endpoints as e } from '../../endpoints';
 import { uid } from '@/lib/date';
@@ -9,6 +9,7 @@ const LOCK_KEY = 'em-login-attempts';
 const attempts = (): Record<string, { n: number; until: number }> => JSON.parse(localStorage.getItem(LOCK_KEY) ?? '{}');
 
 export const publicUser = ({ code: _code, ...u }: User) => u;
+export const maskCode = (text: string) => text.replace(/\b\d{6}\b/g, '••••••');
 export const newCode = () => String(Math.floor(100000 + Math.random() * 900000));
 export const cleanPhone = (p: unknown) => String(p ?? '').replace(/\D/g, '');
 
@@ -21,11 +22,13 @@ export const authRoutes: Route[] = [
     const user = db.users.find((u) => u.phone === phone);
     if (!user || user.code !== String(body.code ?? '')) {
       state.n += 1;
-      if (state.n >= 5) { state.until = Date.now() + 15 * 60000; state.n = 0; }
+      if (state.n >= 5) { state.until = Date.now() + 15 * 60000; state.n = 0; if (user) user.suspicious = true; }
       localStorage.setItem(LOCK_KEY, JSON.stringify({ ...all, [phone]: state }));
       throw new ApiError(401, state.until ? '5 essais erronés : compte verrouillé 15 minutes.' : `Numéro ou code incorrect. Essais restants : ${5 - state.n}.`);
     }
-    if (!user.active) throw new ApiError(403, 'Ce compte est désactivé.');
+    if (!user.active) throw new ApiError(403, `Compte bloqué${user.blockedReason ? ` : ${user.blockedReason}` : ''}. Contactez Open Numeric.`);
+    user.lastLoginAt = stamp();
+    logActivity(db, user.id, null, 'login');
     delete all[phone];
     localStorage.setItem(LOCK_KEY, JSON.stringify(all));
     return { userId: user.id };

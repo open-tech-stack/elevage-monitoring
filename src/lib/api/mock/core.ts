@@ -1,21 +1,59 @@
-import type { Batch, Database, Membership, Role, User, Task, Notification } from '@/types';
+import type { Batch, Database, Membership, Role, User, Task, Notification, Plan, FeatureKey, OutboxMessage } from '@/types';
 import { ApiError } from '../errors';
 import { nowTime, today, uid } from '@/lib/date';
 
-export interface Ctx { db: Database; userId: string | null; params: Record<string, string>; body: any }
+export interface Ctx { db: Database; userId: string | null; params: Record<string, string>; body: any; method: string }
 export type Handler = (ctx: Ctx) => unknown;
 export type Route = [method: 'GET' | 'POST' | 'PATCH' | 'DELETE', pattern: string, handler: Handler];
 
 export function requireUser({ db, userId }: Ctx): User {
-  const user = db.users.find((u) => u.id === userId && u.active);
+  const user = db.users.find((u) => u.id === userId);
   if (!user) throw new ApiError(401, 'Veuillez vous reconnecter.');
+  if (!user.active) throw new ApiError(401, `Compte bloqué${user.blockedReason ? ` : ${user.blockedReason}` : ''}. Contactez Open Numeric.`);
   return user;
 }
+
+/** Formule effective d'une ferme et état de verrouillage (suspension, résiliation, échéance dépassée). */
+export function planState(db: Database, farmId: string) {
+  const farm = db.farms.find((f) => f.id === farmId);
+  const sub = db.subscriptions.find((s) => s.farmId === farmId);
+  const plan = db.plans.find((p) => p.id === (sub?.plan ?? 'discovery')) ?? db.plans[0];
+  let lockReason: string | null = null;
+  if (farm?.status === 'suspended') lockReason = 'Cette ferme est suspendue par Open Numeric. Contactez le support.';
+  else if (sub?.status === 'suspended') lockReason = 'Abonnement suspendu. Contactez Open Numeric.';
+  else if (sub?.status === 'terminated') lockReason = 'Abonnement résilié : consultation seulement.';
+  else if (sub?.until && sub.until < today()) lockReason = 'Abonnement expiré : consultation seulement. Contactez Open Numeric pour le prolonger.';
+  return { plan, sub, locked: !!lockReason, lockReason };
+}
+
+export function requireFeature(db: Database, farmId: string, feature: FeatureKey) {
+  const { plan } = planState(db, farmId);
+  if (!plan.features[feature]) throw new ApiError(402, `Cette fonction n’est pas incluse dans la formule ${plan.name}.`);
+}
+
+export const logActivity = (db: Database, userId: string, farmId: string | null, type: 'login' | 'task' | 'event' | 'ai') =>
+  db.activity.push({ id: uid('ac'), at: stamp(), userId, farmId, type });
+
+export const platformAudit = (db: Database, by: string, action: string, target: string) =>
+  db.platformAudit.unshift({ id: uid('pa'), at: stamp(), by, action, target });
+
+/** Envoi de message : simulé par défaut (le texte ne garde jamais un code en clair). */
+export function sendMessage(db: Database, m: { to: string; userId?: string; text: string; kind: string; channel?: OutboxMessage['channel'] }) {
+  const { sms } = db.config;
+  if (!sms.enabled) return;
+  db.outbox.unshift({ id: uid('sm'), at: stamp(), channel: m.channel ?? 'sms', to: m.to, userId: m.userId, text: m.text.replace(/\b\d{6}\b/g, '••••••'), kind: m.kind, status: sms.mode === 'live' ? 'queued' : 'simulated' });
+  if (db.outbox.length > 300) db.outbox.length = 300;
+}
+export const planOf = (db: Database, farmId: string): Plan => planState(db, farmId).plan;
 
 export function requireMember(ctx: Ctx, farmId: string, roles?: Role[]): { user: User; member: Membership } {
   const user = requireUser(ctx);
   const member = ctx.db.memberships.find((m) => m.userId === user.id && m.farmId === farmId && m.active);
   if (!member) throw new ApiError(403, 'Vous n’avez pas accès à cette ferme.');
+  if (ctx.method !== 'GET') {
+    const state = planState(ctx.db, farmId);
+    if (state.locked) throw new ApiError(402, state.lockReason!);
+  }
   if (roles && !roles.includes(member.role)) throw new ApiError(403, 'Action non autorisée pour votre rôle.');
   return { user, member };
 }

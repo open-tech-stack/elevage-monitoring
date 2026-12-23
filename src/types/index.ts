@@ -4,11 +4,11 @@ export type ScopeType = 'farm' | 'species' | 'batch';
 
 export interface User {
   id: string; name: string; phone: string; code: string; isPlatform?: boolean;
-  language: string; active: boolean;
+  language: string; active: boolean; blockedReason?: string; suspicious?: boolean; lastLoginAt?: string; createdBy?: string;
 }
 export interface Farm {
   id: string; name: string; region: string; water: string; power: string; level: string;
-  species: SpeciesCode[]; ownerId: string;
+  species: SpeciesCode[]; ownerId: string; status?: 'active' | 'suspended';
   settings: { dayStart: string; lateAfterHours: number; lowStockDays: number; mortalityAlertPct: number; supervisorSeesMargin: boolean; gpsOnProof: boolean };
 }
 export interface Membership {
@@ -66,7 +66,7 @@ export interface Payslip { id: string; farmId: string; userId: string; month: st
 
 export interface Guide {
   id: string; species: SpeciesCode | 'all'; title: string; category: string; minutes: number; level: string; summary: string;
-  roles: Role[]; published: boolean;
+  roles: Role[]; published: boolean; sources: { label: string; url: string }[]; verification: GuideVerification; attachments: Attachment[]; updatedAt: string;
   sections: { title: string; body: string; steps?: string[] }[];
   quiz: { question: string; options: string[]; answer: number; explain: string }[];
   simulation?: { title: string; steps: { situation: string; choices: { label: string; good: boolean; feedback: string }[] }[] };
@@ -74,7 +74,35 @@ export interface Guide {
 export interface CourseProgress { userId: string; guideId: string; read: boolean; score: number | null }
 
 export interface Partner { id: string; kind: 'vendor' | 'buyer'; name: string; phone: string; region: string; species: SpeciesCode[]; description: string; model: 'ad' | 'commission'; fee: number; visible: boolean; contacts: number; paid: boolean }
-export interface Subscription { id: string; farmId: string; plan: 'discovery' | 'pro' | 'business'; until: string | null; reference: string }
+export type PlanId = 'discovery' | 'standard' | 'pro' | 'business';
+export type FeatureKey = 'assistant' | 'finance' | 'simulator' | 'payroll' | 'reports' | 'partners' | 'exports';
+export interface Plan {
+  id: PlanId; name: string; priceMonthly: number;
+  limits: { farms: number; supervisors: number; agents: number; batches: number; aiQuota: number };
+  features: Record<FeatureKey, boolean>;
+}
+export type SubscriptionStatus = 'active' | 'suspended' | 'terminated';
+export interface Subscription {
+  id: string; farmId: string; plan: PlanId; status: SubscriptionStatus; until: string | null; reference: string;
+  history: { at: string; by: string; action: string }[];
+}
+export type VerificationStatus = 'verified' | 'pending' | 'to_check' | 'unverified';
+export interface GuideVerification {
+  status: VerificationStatus; kind: 'veterinarian' | 'open-numeric' | null;
+  name?: string; contact?: string; justification?: string; date?: string;
+}
+export interface Attachment { id: string; name: string; type: string; size: number; data: string }
+export interface PlatformConfig {
+  ai: { mode: 'simulated' | 'live'; provider: string; endpoint: string; model: string; apiKey: string; systemPrompt: string; temperature: number; maxTokens: number };
+  sms: { mode: 'simulated' | 'live'; enabled: boolean; provider: string; sender: string; endpoint: string; apiKey: string };
+  defaults: Farm['settings'];
+  status: { id: string; name: string; state: 'ok' | 'degraded' | 'down' }[];
+}
+export interface Automation { id: string; name: string; description: string; trigger: string; action: string; enabled: boolean; lastRun: string | null; lastResult: string }
+export interface Announcement { id: string; title: string; body: string; level: 'info' | 'warning' | 'critical'; kind: 'info' | 'maintenance' | 'incident' | 'server' | 'fire'; audience: 'all' | 'admin' | 'supervisor' | 'agent'; active: boolean; at: string; by: string; resolvedAt?: string }
+export interface OutboxMessage { id: string; at: string; channel: 'sms' | 'whatsapp' | 'inapp'; to: string; userId?: string; text: string; status: 'simulated' | 'queued' | 'sent'; kind: string }
+export interface Activity { id: string; at: string; userId: string; farmId: string | null; type: 'login' | 'task' | 'event' | 'ai' }
+export interface PlatformAudit { id: string; at: string; by: string; action: string; target: string }
 export interface AiMessage { id: string; userId: string; farmId: string; role: 'user' | 'assistant'; text: string; at: string; sources?: string[]; rating?: 'up' | 'down' }
 export interface AuditEntry { id: string; farmId: string; by: string; at: string; action: string }
 
@@ -84,4 +112,6 @@ export interface Database {
   treatments: Treatment[]; incidents: Incident[]; notifications: Notification[]; payslips: Payslip[];
   guides: Guide[]; progress: CourseProgress[]; partners: Partner[]; subscriptions: Subscription[];
   aiMessages: AiMessage[]; audit: AuditEntry[];
+  plans: Plan[]; config: PlatformConfig; automations: Automation[]; announcements: Announcement[];
+  outbox: OutboxMessage[]; activity: Activity[]; platformAudit: PlatformAudit[];
 }

@@ -5,10 +5,9 @@ import { useFarm } from '@/context/FarmContext';
 import { useAction } from '@/hooks/useAction';
 import { operationService } from '@/services/operation.service';
 import { Button, PageHeader, Badge, cx } from '@/components/ui';
-import { planLabel } from '@/config/labels';
 
 export function Assistant() {
-  const { aiMessages, farm, role, subscription } = useFarm();
+  const { aiMessages, farm, role, plan, aiMode } = useFarm();
   const { run, pending } = useAction();
   const [text, setText] = useState('');
   const end = useRef<HTMLDivElement>(null);
@@ -17,8 +16,8 @@ export function Assistant() {
   const suggestions = ['Que dois-je faire aujourd’hui ?', 'Mes poulets grossissent-ils bien ?', 'Combien de stock reste-t-il ?', role === 'admin' ? 'Quelle marge puis-je espérer ?' : 'Comment préparer le bassin ?'];
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader title="Assistant IA" subtitle="Répond à partir des données de la ferme et des guides validés." actions={<Badge tone="info">Formule {planLabel[subscription?.plan ?? 'discovery']}</Badge>} />
-      <p className="mb-3 rounded-xl bg-warn-soft p-3 text-xs">Version de démonstration : réponses simulées par des règles, sans modèle d’IA connecté. Il ne modifie rien et ne donne ni médicament ni dose.</p>
+      <PageHeader title="Assistant IA" subtitle="Répond à partir des données de la ferme et des guides validés." actions={<Badge tone="info">Formule {plan.name}</Badge>} />
+      <p className="mb-3 rounded-xl bg-warn-soft p-3 text-xs">{aiMode === 'live' ? 'Réponses générées par le modèle d’IA configuré, à partir des données de la ferme et des guides.' : 'Version de démonstration : réponses simulées par des règles, sans modèle d’IA connecté.'} Il ne modifie rien et ne donne ni médicament ni dose.</p>
       <div className="min-h-[40dvh] space-y-3">
         {!aiMessages.length && <div className="py-8 text-center"><Bot className="mx-auto size-10 text-primary" /><p className="mt-2 text-sm text-muted">Posez votre première question.</p></div>}
         {aiMessages.map((m) => (

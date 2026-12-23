@@ -5,6 +5,7 @@ import { BookOpen, CheckCircle2, Gamepad2, Search } from 'lucide-react';
 import { useFarm } from '@/context/FarmContext';
 import { useAuth } from '@/context/AuthContext';
 import { Badge, Card, Empty, PageHeader, Progress, Tabs } from '@/components/ui';
+import { verificationMeta } from '@/config/labels';
 
 export function GuideList() {
   const { guides, progress, base, members, role } = useFarm();
@@ -26,7 +27,7 @@ export function GuideList() {
           const p = mine.find((x) => x.guideId === g.id);
           return (
             <Link key={g.id} href={`${base}/guides/${g.id}`} className="animate-in flex flex-col rounded-2xl border border-line bg-surface p-4 hover:-translate-y-0.5 hover:border-primary hover:shadow-md">
-              <div className="flex flex-wrap items-center gap-1.5"><Badge tone={g.species === 'catfish' ? 'info' : g.species === 'broiler' ? 'accent' : 'neutral'}>{g.category}</Badge>{g.simulation && <Badge tone="primary"><Gamepad2 className="size-3" />Simulation</Badge>}{p && <CheckCircle2 className="ml-auto size-4 text-primary" aria-label="Lu" />}</div>
+              <div className="flex flex-wrap items-center gap-1.5"><Badge tone={g.species === 'catfish' ? 'info' : g.species === 'broiler' ? 'accent' : 'neutral'}>{g.category}</Badge>{g.simulation && <Badge tone="primary"><Gamepad2 className="size-3" />Simulation</Badge>}<Badge tone={verificationMeta[g.verification.status].tone}>{verificationMeta[g.verification.status].label}</Badge>{p && <CheckCircle2 className="ml-auto size-4 text-primary" aria-label="Lu" />}</div>
               <p className="mt-2 font-bold">{g.title}</p><p className="mt-1 flex-1 text-sm text-muted">{g.summary}</p>
               <p className="mt-3 text-xs text-muted">{g.minutes} min · {g.level}{p?.score != null ? ` · Quiz ${p.score} %` : ''}</p>
             </Link>

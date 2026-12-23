@@ -57,7 +57,19 @@
     "answer": 0,
     "explain": "Un problème découvert la veille peut encore être réparé."
    }
-  ]
+  ],
+  "sources": [
+   {
+    "label": "Aviagen — Ross Broiler Handbook",
+    "url": "https://aviagen.com/assets/Tech_Center/Ross_Broiler/Aviagen-ROSS-Broiler-Handbook-EN.pdf"
+   }
+  ],
+  "verification": {
+   "status": "to_check",
+   "kind": null
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20"
  },
  {
   "id": "g-arrival",
@@ -160,7 +172,19 @@
      ]
     }
    ]
-  }
+  },
+  "sources": [
+   {
+    "label": "Aviagen — Ross Broiler Handbook",
+    "url": "https://aviagen.com/assets/Tech_Center/Ross_Broiler/Aviagen-ROSS-Broiler-Handbook-EN.pdf"
+   }
+  ],
+  "verification": {
+   "status": "to_check",
+   "kind": null
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20"
  },
  {
   "id": "g-feed",
@@ -208,7 +232,19 @@
     "answer": 1,
     "explain": "La chute de consommation est un signal précoce."
    }
-  ]
+  ],
+  "sources": [
+   {
+    "label": "Aviagen — Ross Broiler Handbook",
+    "url": "https://aviagen.com/assets/Tech_Center/Ross_Broiler/Aviagen-ROSS-Broiler-Handbook-EN.pdf"
+   }
+  ],
+  "verification": {
+   "status": "to_check",
+   "kind": null
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20"
  },
  {
   "id": "g-water",
@@ -251,7 +287,19 @@
     "answer": 0,
     "explain": "L’eau sale transmet vite les maladies."
    }
-  ]
+  ],
+  "sources": [
+   {
+    "label": "Aviagen — Ross Broiler Handbook",
+    "url": "https://aviagen.com/assets/Tech_Center/Ross_Broiler/Aviagen-ROSS-Broiler-Handbook-EN.pdf"
+   }
+  ],
+  "verification": {
+   "status": "to_check",
+   "kind": null
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20"
  },
  {
   "id": "g-health",
@@ -303,7 +351,23 @@
     "answer": 1,
     "explain": "Seule une prescription fait foi."
    }
-  ]
+  ],
+  "sources": [
+   {
+    "label": "WOAH — Code sanitaire pour les animaux terrestres : biosécurité des élevages de volailles",
+    "url": "https://www.woah.org/fileadmin/Home/eng/Health_standards/tahc/current/en_chapitre_biosecu_poul_production.htm"
+   },
+   {
+    "label": "WOAH — Code terrestre : usage responsable des antimicrobiens",
+    "url": "https://www.woah.org/fileadmin/Home/eng/Health_standards/tahc/current/en_chapitre_antibio_use.htm"
+   }
+  ],
+  "verification": {
+   "status": "pending",
+   "kind": null
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20"
  },
  {
   "id": "g-weigh",
@@ -392,7 +456,19 @@
      ]
     }
    ]
-  }
+  },
+  "sources": [
+   {
+    "label": "Aviagen — Ross Broiler Handbook",
+    "url": "https://aviagen.com/assets/Tech_Center/Ross_Broiler/Aviagen-ROSS-Broiler-Handbook-EN.pdf"
+   }
+  ],
+  "verification": {
+   "status": "to_check",
+   "kind": null
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20"
  },
  {
   "id": "g-sick",
@@ -477,7 +553,19 @@
      ]
     }
    ]
-  }
+  },
+  "sources": [
+   {
+    "label": "WOAH — Code sanitaire pour les animaux terrestres : biosécurité des élevages de volailles",
+    "url": "https://www.woah.org/fileadmin/Home/eng/Health_standards/tahc/current/en_chapitre_biosecu_poul_production.htm"
+   }
+  ],
+  "verification": {
+   "status": "pending",
+   "kind": null
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20"
  },
  {
   "id": "g-pond",
@@ -549,7 +637,19 @@
      ]
     }
    ]
-  }
+  },
+  "sources": [
+   {
+    "label": "FAO — Artificial Reproduction and Pond Rearing of the African Catfish (Clarias gariepinus) in Sub-Saharan Africa",
+    "url": "https://www.fao.org/4/w3595e/w3595e00.htm"
+   }
+  ],
+  "verification": {
+   "status": "to_check",
+   "kind": null
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20"
  },
  {
   "id": "g-waterq",
@@ -621,7 +721,19 @@
      ]
     }
    ]
-  }
+  },
+  "sources": [
+   {
+    "label": "FAO — Artificial Reproduction and Pond Rearing of the African Catfish (Clarias gariepinus) in Sub-Saharan Africa",
+    "url": "https://www.fao.org/4/w3595e/w3595e00.htm"
+   }
+  ],
+  "verification": {
+   "status": "to_check",
+   "kind": null
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20"
  },
  {
   "id": "g-fishfeed",
@@ -665,7 +777,19 @@
     "answer": 0,
     "explain": "170 kg de biomasse × 3 % = 5,1 kg."
    }
-  ]
+  ],
+  "sources": [
+   {
+    "label": "FAO — Artificial Reproduction and Pond Rearing of the African Catfish (Clarias gariepinus) in Sub-Saharan Africa",
+    "url": "https://www.fao.org/4/w3595e/w3595e00.htm"
+   }
+  ],
+  "verification": {
+   "status": "to_check",
+   "kind": null
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20"
  },
  {
   "id": "g-sample",
@@ -704,7 +828,19 @@
     "answer": 1,
     "explain": "Il fait plus frais, le stress est moindre."
    }
-  ]
+  ],
+  "sources": [
+   {
+    "label": "FAO — Artificial Reproduction and Pond Rearing of the African Catfish (Clarias gariepinus) in Sub-Saharan Africa",
+    "url": "https://www.fao.org/4/w3595e/w3595e00.htm"
+   }
+  ],
+  "verification": {
+   "status": "to_check",
+   "kind": null
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20"
  },
  {
   "id": "g-app",
@@ -745,6 +881,517 @@
     "answer": 1,
     "explain": "Le commentaire explique quoi corriger."
    }
-  ]
+  ],
+  "sources": [],
+  "verification": {
+   "status": "unverified",
+   "kind": null
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20"
+ },
+ {
+  "id": "g-bio",
+  "species": "broiler",
+  "title": "Biosécurité : protéger la bande",
+  "category": "Santé",
+  "minutes": 8,
+  "level": "Débutant",
+  "summary": "Barrières simples qui évitent la plupart des maladies.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "Le principe",
+    "body": "La biosécurité sépare ce qui est propre de ce qui ne l’est pas. Elle coûte peu et évite des pertes lourdes."
+   },
+   {
+    "title": "Les barrières de base",
+    "body": "",
+    "steps": [
+     "Une seule entrée, avec pédiluve renouvelé",
+     "Vêtements et bottes réservés au bâtiment",
+     "Visiteurs limités et notés",
+     "Pas d’autres oiseaux ni d’animaux dans le bâtiment",
+     "Eau et aliment protégés des rongeurs et des oiseaux sauvages"
+    ]
+   },
+   {
+    "title": "Les morts",
+    "body": "Les sujets morts sont retirés avec des gants, comptés, puis enfouis profondément ou éliminés selon les règles locales."
+   },
+   {
+    "title": "Entre deux bandes",
+    "body": "Nettoyage, désinfection et vide sanitaire : voir le guide de préparation du poulailler."
+   }
+  ],
+  "quiz": [
+   {
+    "question": "Combien d’entrées pour le bâtiment ?",
+    "options": [
+     "Une seule, avec pédiluve",
+     "Deux ou trois pour aller plus vite"
+    ],
+    "answer": 0,
+    "explain": "Une entrée unique permet de contrôler qui entre."
+   },
+   {
+    "question": "Que fait-on du pédiluve ?",
+    "options": [
+     "On le renouvelle régulièrement",
+     "On l’installe une fois pour toutes"
+    ],
+    "answer": 0,
+    "explain": "Un pédiluve sale ne protège plus."
+   }
+  ],
+  "sources": [
+   {
+    "label": "WOAH — Code sanitaire pour les animaux terrestres : biosécurité des élevages de volailles",
+    "url": "https://www.woah.org/fileadmin/Home/eng/Health_standards/tahc/current/en_chapitre_biosecu_poul_production.htm"
+   }
+  ],
+  "verification": {
+   "status": "verified",
+   "kind": "open-numeric",
+   "name": "Open Numeric (exemple de démonstration)",
+   "justification": "Principes alignés sur le chapitre WOAH de biosécurité des élevages de volailles (norme internationale). À confirmer par l’équipe avant mise en production.",
+   "date": "2026-12-20"
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20",
+  "simulation": {
+   "title": "Simulation : un visiteur arrive",
+   "steps": [
+    {
+     "situation": "Un commerçant veut entrer voir les poulets.",
+     "choices": [
+      {
+       "label": "Le laisser entrer en chaussures",
+       "good": false,
+       "feedback": "Il peut apporter des microbes."
+      },
+      {
+       "label": "Le recevoir à l’extérieur, ou lui faire mettre des bottes propres et noter sa visite",
+       "good": true,
+       "feedback": "Oui : on limite et on trace."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "g-litter",
+  "species": "broiler",
+  "title": "Litière et ventilation",
+  "category": "Environnement",
+  "minutes": 7,
+  "level": "Intermédiaire",
+  "summary": "Garder l’air sain et la litière sèche.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "Pourquoi c’est important",
+    "body": "Une litière humide dégage de l’ammoniac et favorise les maladies des pattes et des poumons."
+   },
+   {
+    "title": "Litière",
+    "body": "",
+    "steps": [
+     "Épaisseur régulière, matière sèche et propre",
+     "Retirer les plaques humides sous les abreuvoirs",
+     "Remuer si elle croûte",
+     "Ne jamais ajouter de litière sur une zone mouillée sans la retirer"
+    ]
+   },
+   {
+    "title": "Ventilation",
+    "body": "Renouveler l’air sans créer de courant froid sur les poussins. Odeur d’ammoniac aux yeux = ventilation insuffisante."
+   },
+   {
+    "title": "Selon l’âge",
+    "body": "Les besoins en air augmentent avec le poids des animaux. Se référer au manuel de la souche utilisée."
+   }
+  ],
+  "quiz": [
+   {
+    "question": "Ça pique les yeux en entrant. Que faire ?",
+    "options": [
+     "Augmenter la ventilation et retirer la litière humide",
+     "Fermer davantage"
+    ],
+    "answer": 0,
+    "explain": "C’est le signe d’un excès d’ammoniac."
+   }
+  ],
+  "sources": [
+   {
+    "label": "Aviagen — Ross Broiler Handbook",
+    "url": "https://aviagen.com/assets/Tech_Center/Ross_Broiler/Aviagen-ROSS-Broiler-Handbook-EN.pdf"
+   }
+  ],
+  "verification": {
+   "status": "to_check",
+   "kind": null
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20"
+ },
+ {
+  "id": "g-heat",
+  "species": "broiler",
+  "title": "Chaleur et stress thermique",
+  "category": "Environnement",
+  "minutes": 6,
+  "level": "Intermédiaire",
+  "summary": "Reconnaître et soulager les volailles qui ont trop chaud.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "Les signes",
+    "body": "Ailes écartées, halètement bec ouvert, abattement, forte consommation d’eau."
+   },
+   {
+    "title": "Premiers gestes",
+    "body": "",
+    "steps": [
+     "Vérifier que l’eau est fraîche et abondante",
+     "Augmenter la ventilation",
+     "Éviter de manipuler ou peser aux heures chaudes",
+     "Distribuer l’aliment tôt le matin et tard le soir"
+    ]
+   },
+   {
+    "title": "Prévenir",
+    "body": "Ombrage du toit, bâtiment orienté, densité raisonnable."
+   }
+  ],
+  "quiz": [
+   {
+    "question": "Quand distribuer l’aliment par forte chaleur ?",
+    "options": [
+     "Aux heures fraîches",
+     "À midi"
+    ],
+    "answer": 0,
+    "explain": "La digestion produit de la chaleur."
+   }
+  ],
+  "sources": [
+   {
+    "label": "Aviagen — Ross Broiler Handbook",
+    "url": "https://aviagen.com/assets/Tech_Center/Ross_Broiler/Aviagen-ROSS-Broiler-Handbook-EN.pdf"
+   }
+  ],
+  "verification": {
+   "status": "to_check",
+   "kind": null
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20"
+ },
+ {
+  "id": "g-finish",
+  "species": "broiler",
+  "title": "Fin de cycle et vente",
+  "category": "Vente",
+  "minutes": 7,
+  "level": "Intermédiaire",
+  "summary": "Préparer la sortie des poulets sans perdre de marge.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "Avant la vente",
+    "body": "Contacter les acheteurs une semaine avant, confirmer quantités, date et prix. Vérifier qu’aucun délai d’attente de traitement n’est en cours."
+   },
+   {
+    "title": "Jour de sortie",
+    "body": "",
+    "steps": [
+     "Retirer l’aliment quelques heures avant l’enlèvement selon l’avis du technicien",
+     "Peser un échantillon et noter le poids",
+     "Compter chaque lot vendu",
+     "Noter la vente dans l’application"
+    ]
+   },
+   {
+    "title": "Après",
+    "body": "Faire le bilan : mortalité, poids final, indice de consommation, marge. Puis vide sanitaire."
+   }
+  ],
+  "quiz": [
+   {
+    "question": "Un traitement s’est terminé hier avec 7 jours d’attente. Peut-on vendre ?",
+    "options": [
+     "Non, il faut attendre la fin du délai",
+     "Oui"
+    ],
+    "answer": 0,
+    "explain": "La vente est bloquée pendant le délai d’attente."
+   }
+  ],
+  "sources": [
+   {
+    "label": "Aviagen — Ross Broiler Handbook",
+    "url": "https://aviagen.com/assets/Tech_Center/Ross_Broiler/Aviagen-ROSS-Broiler-Handbook-EN.pdf"
+   },
+   {
+    "label": "WOAH — Code terrestre : usage responsable des antimicrobiens",
+    "url": "https://www.woah.org/fileadmin/Home/eng/Health_standards/tahc/current/en_chapitre_antibio_use.htm"
+   }
+  ],
+  "verification": {
+   "status": "pending",
+   "kind": null
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20"
+ },
+ {
+  "id": "g-bio-fish",
+  "species": "catfish",
+  "title": "Maladies et biosécurité en bassin",
+  "category": "Santé",
+  "minutes": 8,
+  "level": "Intermédiaire",
+  "summary": "Prévenir et repérer les problèmes dans les bassins.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "Prévenir",
+    "body": "Bonne qualité d’eau, densité raisonnable, aliment frais, matériel propre et réservé à chaque bassin."
+   },
+   {
+    "title": "Signes d’alerte",
+    "body": "Poissons à la surface, lésions, nage anormale, refus de manger, mortalités inhabituelles."
+   },
+   {
+    "title": "Que faire",
+    "body": "",
+    "steps": [
+     "Arrêter l’aliment le temps de comprendre",
+     "Mesurer l’eau",
+     "Retirer les poissons morts",
+     "Signaler avec photos et appeler un technicien aquacole ou un vétérinaire"
+    ]
+   },
+   {
+    "title": "Règle d’or",
+    "body": "Aucun traitement sans avis d’un professionnel."
+   }
+  ],
+  "quiz": [
+   {
+    "question": "Des poissons morts apparaissent. Premier réflexe ?",
+    "options": [
+     "Mesurer l’eau et signaler",
+     "Traiter avec un produit du marché"
+    ],
+    "answer": 0,
+    "explain": "On cherche la cause avant de traiter."
+   }
+  ],
+  "sources": [
+   {
+    "label": "FAO — Artificial Reproduction and Pond Rearing of the African Catfish (Clarias gariepinus) in Sub-Saharan Africa",
+    "url": "https://www.fao.org/4/w3595e/w3595e00.htm"
+   }
+  ],
+  "verification": {
+   "status": "pending",
+   "kind": null
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20"
+ },
+ {
+  "id": "g-harvest",
+  "species": "catfish",
+  "title": "Récolte et vente des silures",
+  "category": "Vente",
+  "minutes": 7,
+  "level": "Intermédiaire",
+  "summary": "Organiser une pêche propre et bien vendre.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "Préparer",
+    "body": "Arrêter l’aliment la veille, prévenir les acheteurs, préparer bacs et balance."
+   },
+   {
+    "title": "Pêcher",
+    "body": "",
+    "steps": [
+     "Baisser le niveau progressivement",
+     "Pêcher tôt, à la fraîche",
+     "Trier par taille",
+     "Peser par lot et noter les ventes"
+    ]
+   },
+   {
+    "title": "Après la récolte",
+    "body": "Faire le bilan du cycle, vider et assécher le bassin selon le guide de préparation."
+   }
+  ],
+  "quiz": [
+   {
+    "question": "Quand pêche-t-on ?",
+    "options": [
+     "Tôt le matin",
+     "En plein soleil"
+    ],
+    "answer": 0,
+    "explain": "Moins de stress et de pertes."
+   }
+  ],
+  "sources": [
+   {
+    "label": "FAO — Artificial Reproduction and Pond Rearing of the African Catfish (Clarias gariepinus) in Sub-Saharan Africa",
+    "url": "https://www.fao.org/4/w3595e/w3595e00.htm"
+   }
+  ],
+  "verification": {
+   "status": "to_check",
+   "kind": null
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20"
+ },
+ {
+  "id": "g-nursery",
+  "species": "catfish",
+  "title": "Choisir et recevoir de bons alevins",
+  "category": "Démarrage",
+  "minutes": 6,
+  "level": "Débutant",
+  "summary": "La qualité de départ décide du cycle.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "Choisir",
+    "body": "Alevins de taille homogène, actifs, sans lésions, d’un producteur connu."
+   },
+   {
+    "title": "Transport",
+    "body": "Eau fraîche, bien oxygénée, trajet court, pas de soleil."
+   },
+   {
+    "title": "Réception",
+    "body": "Compter, acclimater doucement, mettre en charge le matin."
+   }
+  ],
+  "quiz": [
+   {
+    "question": "Que regarder en priorité ?",
+    "options": [
+     "Taille homogène et activité",
+     "Le prix seul"
+    ],
+    "answer": 0,
+    "explain": "La qualité évite des pertes."
+   }
+  ],
+  "sources": [
+   {
+    "label": "FAO — Artificial Reproduction and Pond Rearing of the African Catfish (Clarias gariepinus) in Sub-Saharan Africa",
+    "url": "https://www.fao.org/4/w3595e/w3595e00.htm"
+   }
+  ],
+  "verification": {
+   "status": "to_check",
+   "kind": null
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20"
+ },
+ {
+  "id": "g-records",
+  "species": "all",
+  "title": "Tenir ses registres",
+  "category": "Gestion",
+  "minutes": 5,
+  "level": "Débutant",
+  "summary": "Ce qu’il faut noter, et pourquoi.",
+  "roles": [
+   "admin",
+   "supervisor",
+   "agent",
+   "platform"
+  ],
+  "published": true,
+  "sections": [
+   {
+    "title": "Pourquoi",
+    "body": "Sans notes, impossible de connaître sa mortalité, son indice de consommation ni sa marge."
+   },
+   {
+    "title": "À noter chaque jour",
+    "body": "Morts, aliment distribué, eau, observations. Chaque semaine : pesée. À chaque événement : vente, achat, traitement."
+   },
+   {
+    "title": "Dans l’application",
+    "body": "Les tâches validées alimentent automatiquement le journal du lot."
+   }
+  ],
+  "quiz": [
+   {
+    "question": "Quand faire la pesée ?",
+    "options": [
+     "Chaque semaine",
+     "Une fois par cycle"
+    ],
+    "answer": 0,
+    "explain": "Elle détecte tôt un retard de croissance."
+   }
+  ],
+  "sources": [],
+  "verification": {
+   "status": "unverified",
+   "kind": null
+  },
+  "attachments": [],
+  "updatedAt": "2026-12-20"
  }
 ]
