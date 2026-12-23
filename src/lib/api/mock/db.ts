@@ -9,7 +9,13 @@ let channel: BroadcastChannel | null = null;
 export function readDb(): Database {
   const raw = localStorage.getItem(KEY);
   if (raw) {
-    try { return JSON.parse(raw) as Database; } catch { localStorage.removeItem(KEY); }
+    try {
+      const db = JSON.parse(raw) as Database;
+      // Données d'une version précédente (sans formules, configuration, journaux…) : on repart d'un jeu de démonstration neuf.
+      const current = ['plans', 'config', 'automations', 'announcements', 'outbox', 'activity', 'platformAudit'].every((k) => k in db);
+      if (current) return db;
+    } catch { /* données illisibles */ }
+    localStorage.removeItem(KEY);
   }
   const db = buildSeed();
   localStorage.setItem(KEY, JSON.stringify(db));
