@@ -1,6 +1,6 @@
 # Élevage Manager — frontend
 
-Next.js 16 · React 19 · TypeScript · Tailwind CSS 4. Données locales en JSON, sans backend pour l’instant.
+Next.js 16 · React 19 · TypeScript · Tailwind CSS 4. Deux modes : **fausse API locale** (par défaut) ou **vrai backend** NestJS (branchement par étapes).
 
 ## Lancer
 ```bash
@@ -9,7 +9,26 @@ npm run dev        # http://localhost:3000
 ```
 Node.js 20.9 ou plus récent.
 
-## Comptes de démonstration
+## Brancher le vrai backend
+Créez `.env.local` à la racine :
+```bash
+NEXT_PUBLIC_API_URL=http://localhost:3000/api/v1   # passerelle du backend (ELEVAGE_MANAGE)
+```
+Sans cette variable, tout reste sur la fausse API locale. Avec elle, les écrans déjà reliés parlent au serveur ; les autres affichent « pas encore relié au serveur » (ils seront branchés écran par écran). Le serveur doit autoriser l'origine du frontend (`CORS_ORIGINS`).
+
+| Étape | Branché au serveur |
+|---|---|
+| 1 | Connexion, inscription, session (jetons renouvelés tout seuls), choix de la formule et paiement Orange Money, création de ferme, lots (création, clôture), équipe (ajout avec code remis une fois), notifications, annonces |
+| à venir | Tâches, santé, finances et paie, guides, assistant IA, espace Open Numeric |
+
+Le code du branchement est dans `src/lib/api/real/` (client HTTP, jetons, correspondances serveur ↔ écrans).
+
+## Interface
+- Barre latérale **rétractable** (bouton en haut, ou touche `[`), mémorisée ; le contenu occupe tout l'espace restant.
+- Mode **clair** : bordures pleines bien marquées. Mode **sombre** : bordures pointillées (classe `keep-solid` pour garder un trait plein).
+- Tout se règle par les variables CSS de `src/app/globals.css` (`--border`, `--sidebar-w`…).
+
+## Comptes de démonstration (fausse API)
 | Rôle | Téléphone | Code |
 |---|---|---|
 | Propriétaire | 70000001 | 111111 |

@@ -8,8 +8,8 @@ import type { Tone } from '@/config/labels';
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
 const variants = {
-  primary: 'bg-primary text-primary-fg hover:brightness-110 shadow-sm',
-  secondary: 'border border-line bg-surface hover:bg-surface-2',
+  primary: 'border border-primary bg-primary text-primary-fg hover:brightness-110 shadow-sm',
+  secondary: 'border border-line bg-surface hover:border-primary hover:bg-surface-2',
   ghost: 'hover:bg-surface-2 text-muted hover:text-fg',
   danger: 'bg-danger-soft text-danger border border-danger/30 hover:border-danger',
 };
@@ -31,9 +31,9 @@ export function LinkButton({ href, variant = 'primary', size = 'md', className, 
 
 export function Card({ title, action, children, className }: { title?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cx('animate-in min-w-0 rounded-2xl border border-line bg-surface p-4 shadow-[0_1px_2px_rgb(0_0_0/.04)] sm:p-5', className)}>
+    <section className={cx('animate-in min-w-0 card-shadow rounded-2xl border border-line bg-surface p-4 sm:p-5', className)}>
       {(title || action) && (
-        <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <header className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-line-soft pb-3">
           <h2 className="text-sm font-bold tracking-tight">{title}</h2>{action}
         </header>
       )}
@@ -46,8 +46,9 @@ const tones: Record<Tone, string> = {
   neutral: 'bg-surface-2 text-muted', primary: 'bg-primary-soft text-primary', accent: 'bg-accent-soft text-accent',
   danger: 'bg-danger-soft text-danger', warn: 'bg-warn-soft text-warn', info: 'bg-info-soft text-info',
 };
+const bars: Record<Tone, string> = { neutral: 'bg-line', primary: 'bg-primary', accent: 'bg-accent', danger: 'bg-danger', warn: 'bg-warn', info: 'bg-info' };
 export const Badge = ({ tone = 'neutral', children }: { tone?: Tone; children: React.ReactNode }) => (
-  <span className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold', tones[tone])}>{children}</span>
+  <span className={cx('inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-current/25 px-2.5 py-0.5 text-[11px] font-semibold', tones[tone])}>{children}</span>
 );
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: React.ReactNode; actions?: React.ReactNode }) {
@@ -64,7 +65,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function Stat({ label, value, hint, tone = 'neutral', icon }: { label: string; value: React.ReactNode; hint?: React.ReactNode; tone?: Tone; icon?: React.ReactNode }) {
   return (
-    <div className="animate-in min-w-0 rounded-2xl border border-line bg-surface p-4">
+    <div className="animate-in card-shadow relative min-w-0 overflow-hidden rounded-2xl border border-line bg-surface p-4 pl-5"><span aria-hidden className={cx('absolute inset-y-0 left-0 w-1', bars[tone])} />
       <div className="flex items-center justify-between gap-2 text-xs font-medium text-muted">{label}{icon && <span className={cx('rounded-lg p-1.5', tones[tone])}>{icon}</span>}</div>
       <div className="mt-1 text-xl font-extrabold tabular-nums tracking-tight sm:text-2xl">{value}</div>
       {hint && <div className="mt-0.5 text-xs text-muted">{hint}</div>}
@@ -73,7 +74,7 @@ export function Stat({ label, value, hint, tone = 'neutral', icon }: { label: st
 }
 
 export const Progress = ({ value, tone = 'primary' }: { value: number; tone?: 'primary' | 'accent' | 'danger' | 'warn' }) => (
-  <div className="h-2 overflow-hidden rounded-full bg-surface-2">
+  <div className="h-2.5 overflow-hidden rounded-full border border-line-soft bg-surface-2">
     <div className={cx('h-full rounded-full transition-all duration-700', { primary: 'bg-primary', accent: 'bg-accent', danger: 'bg-danger', warn: 'bg-warn' }[tone])} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
   </div>
 );
@@ -100,9 +101,9 @@ export const Empty = ({ icon, title, children }: { icon?: React.ReactNode; title
 
 export const Skeleton = () => (
   <div className="space-y-4" aria-busy="true" aria-label="Chargement">
-    <div className="h-8 w-52 animate-pulse rounded-lg bg-surface-2" />
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-surface-2" />)}</div>
-    <div className="h-64 animate-pulse rounded-2xl bg-surface-2" />
+    <div className="skeleton h-8 w-52 rounded-lg" />
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-24 rounded-2xl" />)}</div>
+    <div className="skeleton h-64 rounded-2xl" />
   </div>
 );
 
@@ -135,10 +136,10 @@ export const Field = ({ label, hint, children }: { label: string; hint?: string;
 
 export function Tabs<T extends string>({ items, value, onChange }: { items: { id: T; label: string; count?: number }[]; value: T; onChange: (id: T) => void }) {
   return (
-    <div role="tablist" className="no-print mb-4 flex gap-1 overflow-x-auto rounded-xl bg-surface-2 p-1">
+    <div role="tablist" className="no-print mb-4 flex gap-1 overflow-x-auto rounded-xl border border-line bg-surface-2 p-1">
       {items.map((t) => (
         <button key={t.id} role="tab" aria-selected={t.id === value} onClick={() => onChange(t.id)}
-          className={cx('flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold', t.id === value ? 'bg-surface shadow-sm' : 'text-muted hover:text-fg')}>
+          className={cx('flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold', t.id === value ? 'keep-solid border border-line bg-surface shadow-sm' : 'text-muted hover:text-fg')}>
           {t.label}{!!t.count && <Badge tone="accent">{t.count}</Badge>}
         </button>
       ))}
@@ -152,8 +153,8 @@ export function Table({ head, rows, empty = 'Aucune donnée.' }: { head: string[
     <>
       <div className="hidden overflow-x-auto sm:block">
         <table className="w-full text-left text-sm">
-          <thead><tr className="border-b border-line text-xs text-muted">{head.map((h) => <th key={h} className="px-2 py-2 font-semibold">{h}</th>)}</tr></thead>
-          <tbody>{rows.map((r, i) => <tr key={i} className="border-b border-line/60 last:border-0 hover:bg-surface-2/60">{r.map((c, j) => <td key={j} className="px-2 py-2.5 align-middle">{c}</td>)}</tr>)}</tbody>
+          <thead><tr className="border-b border-line bg-surface-2/60 text-xs text-muted">{head.map((h) => <th key={h} className="px-2 py-2 font-semibold">{h}</th>)}</tr></thead>
+          <tbody>{rows.map((r, i) => <tr key={i} className="border-b border-line-soft last:border-0 hover:bg-surface-2/60">{r.map((c, j) => <td key={j} className="px-2 py-2.5 align-middle">{c}</td>)}</tr>)}</tbody>
         </table>
       </div>
       <ul className="space-y-2 sm:hidden">

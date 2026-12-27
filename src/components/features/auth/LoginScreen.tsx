@@ -7,6 +7,7 @@ import { useAction } from '@/hooks/useAction';
 import { Button, Field } from '@/components/ui';
 import { Logo, ThemeToggle } from '@/components/layout/AppShell';
 import { resetDb } from '@/lib/api/mock/db';
+import { realMode } from '@/lib/api/config';
 import { homeOf } from '@/config/navigation';
 import { roleLabel } from '@/config/labels';
 
@@ -72,7 +73,7 @@ export function LoginScreen() {
           <button onClick={() => setMode(mode === 'login' ? 'register' : 'login')} className="mt-3 text-sm font-semibold text-primary hover:underline">
             {mode === 'login' ? 'Nouveau ? Créer un compte propriétaire' : 'J’ai déjà un compte'}
           </button>
-          <div className="mt-8 rounded-2xl border border-line bg-surface p-4">
+          {!realMode && <div className="mt-8 rounded-2xl border border-line bg-surface p-4">
             <p className="text-xs font-bold uppercase tracking-wider text-muted">Comptes de démonstration</p>
             <p className="mt-1 text-xs text-muted">Ouvrez plusieurs onglets avec des rôles différents : ils se répondent.</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
@@ -83,7 +84,7 @@ export function LoginScreen() {
               ))}
             </div>
             <button onClick={() => run(async () => resetDb(), 'Données de démonstration réinitialisées')} className="mt-3 text-xs text-muted underline">Réinitialiser les données</button>
-          </div>
+          </div>}
         </div>
       </section>
     </div>

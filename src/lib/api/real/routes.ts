@@ -1,0 +1,147 @@
+import { ApiError } from '../errors';
+import { match } from '../match';
+import { endpoints as e } from '../endpoints';
+import { http } from './http';
+import { setTokens } from './tokens';
+import { ApiBatch, ApiFarm, ApiMember, ApiUser, batchesOf, defaultSettings, farmOf, membershipOf, roleOf, speciesOf, speciesToApi, staticTemplates } from './mappers';
+import type { Announcement, Farm, FeatureKey, Plan, Role, Subscription } from '@/types';
+
+type Handler = (p: { params: Record<string, string>; body: Record<string, any>; query: URLSearchParams }) => Promise<unknown>;
+type Route = [method: string, pattern: string, handler: Handler];
+
+const list = <T,>(x: unknown): T[] => (Array.isArray(x) ? x : ((x as { items?: T[] })?.items ?? []));
+const today = () => new Date().toISOString().slice(0, 10);
+
+interface AuthResponse { accessToken: string; refreshToken: string; user: ApiUser }
+/** Le serveur donne l'abonnement du propriétaire : on le retrouve pour chaque ferme. */
+const batchFarm = new Map<string, string>();
+const publicUser = (u: ApiUser) => ({ id: u.id, name: u.name, phone: u.phone, language: 'fr', active: u.status === 'ACTIVE', isPlatform: u.platformRole !== 'NONE', blockedReason: u.blockedReason ?? undefined, suspicious: u.suspicious });
+
+const ALL_FEATURES: Record<FeatureKey, boolean> = { assistant: true, finance: true, simulator: true, payroll: true, reports: true, partners: true, exports: true };
+const fallbackPlan: Plan = { id: 'discovery', name: 'Formule du propriétaire', priceMonthly: 0, limits: { farms: 1, supervisors: 1, agents: 3, batches: 3, aiQuota: 0 }, features: ALL_FEATURES };
+
+interface ApiPlan { id: string; name: string; priceMonthly: number; limits: Plan['limits']; features: string[] }
+interface MySub { state: string; locked: boolean; subscription: { id: string; plan: ApiPlan | null; status: string; startsAt: string; endsAt: string; daysLeft: number } | null; next: string }
+const planOf = (p: ApiPlan): Plan => ({ id: p.id as Plan['id'], name: p.name, priceMonthly: p.priceMonthly, limits: p.limits, features: Object.fromEntries((Object.keys(ALL_FEATURES) as FeatureKey[]).map((k) => [k, p.features.includes(k)])) as Record<FeatureKey, boolean> });
+const lockReasons: Record<string, string> = {
+  SUSPENDED: 'Abonnement suspendu. Contactez Open Numeric.',
+  TERMINATED: 'Abonnement résilié : consultation seulement.',
+  EXPIRED: 'Abonnement expiré : consultation seulement. Renouvelez-le pour reprendre la saisie.',
+  NONE: 'Aucune formule active : choisissez une formule pour reprendre la saisie.',
+  PENDING: 'Paiement en attente de vérification par Open Numeric : consultation seulement.',
+};
+
+async function snapshot(farmId: string) {
+  const [meUser, farm, batchesRaw, membersRaw, notifs, anns] = await Promise.all([
+    http<ApiUser>('GET', '/auth/me'),
+    http<ApiFarm>('GET', `/farms/${farmId}`),
+    http<unknown>('GET', `/farms/${farmId}/batches`),
+    http<unknown>('GET', `/farms/${farmId}/members`).catch(() => []),
+    http<unknown>('GET', '/notifications?pageSize=50').catch(() => ({ items: [] })),
+    http<unknown[]>('GET', '/notifications/announcements').catch(() => []),
+  ]);
+  const role = roleOf(farm.myRole);
+  const batches = batchesOf(list<ApiBatch>(batchesRaw));
+  batches.forEach((b) => batchFarm.set(b.id, farmId));
+  const owner = farm.myRole === 'OWNER';
+  const sub = owner ? await http<MySub>('GET', '/subscriptions/me').catch(() => null) : null;
+  const plan = sub?.subscription?.plan ? planOf(sub.subscription.plan) : fallbackPlan;
+  const locked = owner ? (sub?.locked ?? false) || sub?.state === 'NONE' || sub?.state === 'PENDING' : false;
+  const lockReason = owner && locked ? lockReasons[sub?.state ?? 'NONE'] ?? lockReasons.NONE : null;
+  const members = [
+    { id: `m-${farm.id}-owner`, userId: farm.ownerId, farmId, role: 'admin' as const, scopeType: 'farm' as const, scopeRefs: [] as string[], active: true,
+      user: { id: farm.ownerId, name: owner ? meUser.name : 'Propriétaire', phone: owner ? meUser.phone : '', language: 'fr', active: true } },
+    ...list<ApiMember>(membersRaw).map((m) => ({
+      id: m.id, userId: m.userId, farmId, role: roleOf(m.role), scopeType: (m.scopeBatchIds.length ? 'batch' : m.scopeSpecies.length ? 'species' : 'farm') as 'farm' | 'species' | 'batch',
+      scopeRefs: m.scopeBatchIds.length ? m.scopeBatchIds : m.scopeSpecies.map((s) => speciesOf(s) as string), active: m.active,
+      user: { id: m.userId, name: m.name, phone: m.phone, language: 'fr', active: m.active }, salary: m.remuneration?.amount,
+    })),
+  ];
+  const announcements: Announcement[] = (anns as Array<Record<string, any>>).map((a) => ({
+    id: a.id, title: a.title, body: a.body, level: String(a.level).toLowerCase() as Announcement['level'], kind: 'info', audience: 'all', active: true, at: a.startsAt,
+  } as Announcement));
+  const notifications = list<Record<string, any>>(notifs).map((n) => ({
+    id: n.id, userId: meUser.id, farmId, title: n.title, body: n.body, at: String(n.createdAt).replace('T', ' ').slice(0, 16), read: !!n.read,
+    level: n.kind === 'INCIDENT_HIGH' || n.kind === 'PAYMENT_REJECTED' ? 'urgent' : n.kind === 'SUBSCRIPTION_EXPIRING' || n.kind === 'SUBSCRIPTION_EXPIRED' ? 'warning' : 'info',
+  }));
+  const subscription: Subscription | null = sub?.subscription ? {
+    id: sub.subscription.id, farmId, plan: plan.id, status: sub.state === 'SUSPENDED' ? 'suspended' : sub.state === 'TERMINATED' ? 'terminated' : 'active', until: sub.subscription.endsAt.slice(0, 10), reference: '—', history: [],
+  } : null;
+  const species = [...new Set(batches.map((b) => b.species))];
+  return {
+    farm: farmOf(farm, species), role, batches,
+    events: [], tasks: [], transactions: [], stock: [], stockMoves: [], treatments: [], incidents: [], notifications, payslips: [],
+    members, templates: staticTemplates, guides: [], progress: [], partners: [],
+    subscription, aiMode: 'live', plan, locked, lockReason, announcements, aiMessages: [], audit: [], seesMargin: owner,
+  };
+}
+
+async function createBatch(farmId: string, b: Record<string, any>) {
+  const created = await http<ApiBatch>('POST', `/farms/${farmId}/batches`, { species: speciesToApi(b.species), name: String(b.name || 'Nouveau lot'), initialCount: Math.round(Number(b.initialCount)), startedOn: b.startDate || today() });
+  batchFarm.set(created.id, farmId);
+  return batchesOf([created])[0];
+}
+async function addMember(farmId: string, m: Record<string, any>) {
+  const r = await http<{ member: ApiMember; accessCode: string | null }>('POST', `/farms/${farmId}/members`, {
+    name: String(m.name), phone: String(m.phone), role: m.role === 'supervisor' ? 'SUPERVISOR' : 'AGENT', remuneration: { amount: Math.round(Number(m.salary ?? 0)), period: 'MONTHLY' },
+  });
+  return { name: r.member.name, phone: r.member.phone, code: r.accessCode };
+}
+
+const routes: Route[] = [
+  ['POST', e.login, async ({ body }) => {
+    const r = await http<AuthResponse>('POST', '/auth/login', { phone: String(body.phone ?? ''), code: String(body.code ?? '') }, { auth: false });
+    setTokens({ accessToken: r.accessToken, refreshToken: r.refreshToken });
+    return { userId: r.user.id };
+  }],
+  ['POST', e.register, async ({ body }) => {
+    const input = { name: String(body.name ?? ''), phone: String(body.phone ?? ''), code: String(body.code ?? '') };
+    const reg = await http<Partial<AuthResponse>>('POST', '/auth/register', input, { auth: false });
+    const r = reg.accessToken && reg.user ? (reg as AuthResponse) : await http<AuthResponse>('POST', '/auth/login', { phone: input.phone, code: input.code }, { auth: false });
+    setTokens({ accessToken: r.accessToken, refreshToken: r.refreshToken });
+    return { userId: r.user.id };
+  }],
+  ['GET', e.me, async () => {
+    const [user, farms] = await Promise.all([http<ApiUser>('GET', '/auth/me'), http<unknown>('GET', '/farms')]);
+    const mine = list<ApiFarm>(farms);
+    return { user: publicUser(user), memberships: mine.map((f) => membershipOf(user.id, f)), farms: mine.map((f) => farmOf(f)) };
+  }],
+  ['GET', e.snapshot(':farmId'), ({ params }) => snapshot(params.farmId)],
+  ['GET', e.templates, async () => staticTemplates],
+  ['POST', e.farms, async ({ body }) => {
+    const farm = await http<ApiFarm>('POST', '/farms', { name: String(body.name ?? ''), location: body.region ? String(body.region) : undefined });
+    try {
+      for (const b of body.batches ?? []) await createBatch(farm.id, b);
+      const codes = [];
+      for (const m of body.members ?? []) codes.push(await addMember(farm.id, m));
+      return { farmId: farm.id, codes };
+    } catch (err) {
+      throw new ApiError((err as ApiError).status ?? 500, `La ferme « ${farm.name} » est créée, mais la suite a échoué : ${(err as Error).message}`);
+    }
+  }],
+  ['POST', e.batches(':farmId'), async ({ params, body }) => createBatch(params.farmId, body)],
+  ['POST', e.batchClose(':batchId'), async ({ params }) => {
+    const farmId = batchFarm.get(params.batchId);
+    if (!farmId) throw new ApiError(404, 'Lot introuvable. Rechargez la page.');
+    return http('POST', `/farms/${farmId}/batches/${params.batchId}/close`, {});
+  }],
+  ['POST', e.members(':farmId'), async ({ params, body }) => addMember(params.farmId, body)],
+  ['POST', e.notifications, async () => { await http('POST', '/notifications/read-all', {}); return null; }],
+  // Abonnement et paiement (le propriétaire choisit sa formule avant de créer sa ferme)
+  ['GET', e.billingPlans, async () => (await http<ApiPlan[]>('GET', '/plans', undefined, { auth: false })).map(planOf)],
+  ['GET', e.billingMe, () => http('GET', '/subscriptions/me')],
+  ['GET', e.billingQuote, ({ query }) => http('GET', `/payments/quote?planId=${encodeURIComponent(query.get('planId') ?? '')}&months=${Number(query.get('months') ?? 1)}`)],
+  ['POST', e.billingDeclare, ({ body }) => http('POST', '/payments/declarations', body)],
+  ['POST', e.billingFree, ({ body }) => http('POST', '/payments/free-plan', body)],
+];
+
+export async function handleReal(method: string, fullPath: string, body: unknown): Promise<unknown> {
+  const [path, qs = ''] = fullPath.split('?');
+  for (const [m, pattern, handler] of routes) {
+    if (m !== method) continue;
+    const params = match(pattern, path);
+    if (params) return handler({ params, body: (body ?? {}) as Record<string, any>, query: new URLSearchParams(qs) });
+  }
+  throw new ApiError(501, 'Cet écran n’est pas encore relié au serveur : il le sera à une prochaine étape.');
+}
+export type { Farm, Role };

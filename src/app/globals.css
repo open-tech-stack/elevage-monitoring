@@ -2,14 +2,14 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f5f6f1; --surface: #ffffff; --surface-2: #eef0e8; --border: #dfe3d8;
+  --bg: #f1f3ec; --surface: #ffffff; --surface-2: #eaede3; --border: #b4beaa; --border-soft: #d3dacb; --shadow: 0 1px 2px rgb(22 32 26 / .08), 0 2px 8px rgb(22 32 26 / .05);
   --fg: #16201a; --muted: #5c6b60; --primary: #1c6b46; --primary-fg: #ffffff; --primary-soft: #e2f1e8;
   --accent: #b96a12; --accent-soft: #fbeedb; --danger: #bc3527; --danger-soft: #fbe6e3;
   --warn: #99660a; --warn-soft: #fbf0d2; --info: #1d63a8; --info-soft: #e3eefa;
   color-scheme: light;
 }
 .dark {
-  --bg: #0e1411; --surface: #161e19; --surface-2: #1f2923; --border: #2c3a31;
+  --bg: #0b100d; --surface: #141c17; --surface-2: #1d2821; --border: #4d6254; --border-soft: #34453a; --shadow: none;
   --fg: #e8efe9; --muted: #98aa9e; --primary: #4cc489; --primary-fg: #06210f; --primary-soft: #16362a;
   --accent: #eea347; --accent-soft: #3a2a14; --danger: #f2776a; --danger-soft: #3d1d1a;
   --warn: #e8b64a; --warn-soft: #372a10; --info: #6fb1ee; --info-soft: #152c43;
@@ -17,10 +17,12 @@
 }
 @theme inline {
   --color-bg: var(--bg); --color-surface: var(--surface); --color-surface-2: var(--surface-2); --color-line: var(--border);
+  --color-line-soft: var(--border-soft);
   --color-fg: var(--fg); --color-muted: var(--muted); --color-primary: var(--primary); --color-primary-fg: var(--primary-fg);
   --color-primary-soft: var(--primary-soft); --color-accent: var(--accent); --color-accent-soft: var(--accent-soft);
   --color-danger: var(--danger); --color-danger-soft: var(--danger-soft); --color-warn: var(--warn); --color-warn-soft: var(--warn-soft);
   --color-info: var(--info); --color-info-soft: var(--info-soft);
+  --shadow-card: var(--shadow);
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --animate-in: rise .25s ease-out backwards;
   --animate-fade: fade .2s ease-out backwards;
@@ -28,6 +30,7 @@
 }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @keyframes slide { from { transform: translateX(-100%); } to { transform: none; } }
 
 body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); transition: background-color .2s, color .2s; -webkit-font-smoothing: antialiased; }
@@ -43,3 +46,43 @@ button:disabled { cursor: not-allowed; }
 @media print { aside, header, nav, .no-print { display: none !important; } body { background: #fff; } }
 /* Les éléments de grille peuvent rétrécir : évite le défilement horizontal sur mobile. */
 @layer base { .grid > * { min-width: 0; } }
+
+/* ——— Bordures ———
+   Mode clair : traits pleins et bien marqués. Mode sombre : traits pointillés.
+   Une classe « keep-solid » garde un trait plein quand c'est voulu (séparateurs, avatars). */
+.dark *, .dark ::before, .dark ::after { border-style: dashed; }
+.dark .keep-solid { border-style: solid; }
+.dark hr { border-style: dashed; }
+.dark .field { border-style: dashed; }
+
+/* ——— Mise en page : barre latérale rétractable ———
+   --sidebar-w est la seule source de vérité : le contenu s'adapte à l'espace que laisse la barre. */
+:root { --sidebar-w: 16rem; --header-h: 3.5rem; }
+html[data-sidebar="collapsed"] { --sidebar-w: 4.75rem; }
+@media (max-width: 1023px) { :root, html[data-sidebar="collapsed"] { --sidebar-w: 0rem; } }
+.app-main { padding-left: var(--sidebar-w); transition: padding-left .25s cubic-bezier(.2,.8,.2,1); }
+.app-sidebar { width: var(--sidebar-w); transition: width .25s cubic-bezier(.2,.8,.2,1); }
+
+/* ——— Finitions ——— */
+::selection { background: var(--primary); color: var(--primary-fg); }
+html { scroll-behavior: smooth; }
+* { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.card-shadow { box-shadow: var(--shadow); }
+.skeleton { background: linear-gradient(90deg, var(--surface-2) 25%, var(--border-soft) 37%, var(--surface-2) 63%); background-size: 400% 100%; animation: shimmer 1.6s ease-in-out infinite; }
+.field:hover { border-color: var(--muted); }
+.field::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); }
+
+/* ——— Barre latérale réduite : tout se règle ici, sans état React (pas de clignotement au chargement) ——— */
+@media (min-width: 1024px) {
+  html[data-sidebar="collapsed"] .sb-label,
+  html[data-sidebar="collapsed"] .sb-badge,
+  html[data-sidebar="collapsed"] .sb-account-text { display: none; }
+  html[data-sidebar="collapsed"] .sb-group-title { height: 0; margin: .5rem .5rem; padding: 0; overflow: hidden; border-top: 1px solid var(--border-soft); font-size: 0; }
+  html[data-sidebar="collapsed"] .sb-link { justify-content: center; padding-inline: 0; }
+  html[data-sidebar="collapsed"] .sb-head { justify-content: center; padding-inline: .5rem; }
+  html[data-sidebar="collapsed"] .sb-account { flex-direction: column; gap: .5rem; padding-inline: 0; }
+  html[data-sidebar="collapsed"] .sb-collapse-icon { transform: rotate(180deg); }
+  html[data-sidebar="collapsed"] .sb-dot { display: block; }
+}
+.sb-dot { display: none; }
+.sb-collapse-icon { transition: transform .25s; }

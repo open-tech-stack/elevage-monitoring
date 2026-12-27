@@ -3,6 +3,9 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import { authService, type Me } from '@/services/auth.service';
 import { getSession, setSession, type Session } from '@/lib/session';
 import { useApi } from '@/hooks/useApi';
+import { realMode } from '@/lib/api/config';
+import { http } from '@/lib/api/real/http';
+import { setTokens } from '@/lib/api/real/tokens';
 import type { Role } from '@/types';
 
 interface AuthValue {
@@ -46,7 +49,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     farmId,
     login: async (phone, code) => open((await authService.login(phone, code)).userId),
     register: async (input) => { await open((await authService.register(input)).userId); },
-    logout: () => save(null),
+    logout: () => {
+      // Le serveur ferme la session ; on n'attend pas sa réponse pour déconnecter l'écran.
+      if (realMode) { void http('POST', '/auth/logout', {}).catch(() => undefined); setTokens(null); }
+      save(null);
+    },
     switchFarm: (id) => session && save({ ...session, farmId: id }),
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
