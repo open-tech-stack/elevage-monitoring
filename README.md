@@ -19,7 +19,8 @@ Sans cette variable, tout reste sur la fausse API locale. Avec elle, les écrans
 | Étape | Branché au serveur |
 |---|---|
 | 1 | Connexion, inscription, session (jetons renouvelés tout seuls), choix de la formule et paiement Orange Money, création de ferme, lots (création, clôture), équipe (ajout avec code remis une fois), notifications, annonces |
-| à venir | Tâches, santé, finances et paie, guides, assistant IA, espace Open Numeric |
+| 2 | Tâches : création (avec répétition), modification, suppression, « c’est fait », envoi avec preuve à valider, refus, demandes de report et leur décision, score de la ferme |
+| à venir | Santé, finances et paie, guides, assistant IA, espace Open Numeric |
 
 Le code du branchement est dans `src/lib/api/real/` (client HTTP, jetons, correspondances serveur ↔ écrans).
 

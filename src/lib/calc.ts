@@ -73,13 +73,15 @@ export function farmScore(tasks: Task[], batches: Batch[], events: BatchEvent[],
   const mort = active.length ? active.reduce((a, b) => a + headcount(b, events).mortalityPct, 0) / active.length : 0;
   const critical = tasks.filter((t) => t.critical && t.date <= today() && t.status === 'missed').length;
   const low = stock.filter((s) => stockDays(s) < 5).length;
+  // Un critère sans donnée (pas de stock, pas de saisie) n'est pas compté : le score se calcule sur ce qui existe.
   const parts = [
     { label: 'Tâches à temps', max: 35, value: Math.round(35 * onTime) },
     { label: 'Santé et soins', max: 30, value: Math.max(0, Math.round(30 - mort - critical * 10)) },
-    { label: 'Stocks', max: 20, value: Math.max(0, 20 - low * 8) },
-    { label: 'Saisies', max: 15, value: 14 },
+    ...(stock.length ? [{ label: 'Stocks', max: 20, value: Math.max(0, 20 - low * 8) }] : []),
+    ...(events.length ? [{ label: 'Saisies', max: 15, value: 14 }] : []),
   ];
-  return { total: parts.reduce((a, p) => a + p.value, 0), parts };
+  const max = parts.reduce((a, p) => a + p.max, 0);
+  return { total: Math.round((parts.reduce((a, p) => a + p.value, 0) / max) * 100), parts };
 }
 
 export const finance = (tx: Transaction[]) => {
