@@ -8,6 +8,7 @@ import { operationService } from '@/services/operation.service';
 import { Badge, Button, Card, Empty, Field, Modal, PageHeader, Table, Tabs, cx } from '@/components/ui';
 import { fmtDate, today } from '@/lib/date';
 import { readPhoto } from '@/lib/files';
+import { realMode } from '@/lib/api/config';
 import type { Incident } from '@/types';
 import { TaskRow } from '../tasks/TaskRow';
 import { IncidentForm } from './IncidentForm';
@@ -33,7 +34,7 @@ export function IncidentCard({ incident }: { incident: Incident }) {
           </li>
         ))}
       </ul>
-      {!closed && (
+      {!closed && !realMode && (
         <form className="mt-2 flex gap-2" onSubmit={async (e) => { e.preventDefault(); if (text.trim() && await update({ message: text })) setText(''); }}>
           <label className="grid min-h-10 cursor-pointer place-items-center rounded-xl border border-line px-3 text-muted hover:text-primary" aria-label="Joindre une photo"><Camera className="size-4" /><input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { const photo = await run(() => readPhoto(f)); if (photo) update({ photo }, 'Photo envoyée'); } }} /></label>
           <input className="field" value={text} onChange={(e) => setText(e.target.value)} placeholder="Écrire un message…" aria-label="Message" />
@@ -44,7 +45,7 @@ export function IncidentCard({ incident }: { incident: Incident }) {
       {closed && incident.outcome && <p className="mt-2 rounded-lg bg-surface-2 p-2 text-sm"><b>Résultat :</b> {incident.outcome}</p>}
       {!closed && role !== 'agent' && (
         <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3 sm:flex-row">
-          {incident.status === 'open' && <Button variant="secondary" size="sm" onClick={() => update({ status: 'progress' }, 'Pris en charge')}>Prendre en charge</Button>}
+          {incident.status === 'open' && !realMode && <Button variant="secondary" size="sm" onClick={() => update({ status: 'progress' }, 'Pris en charge')}>Prendre en charge</Button>}
           <input className="field sm:flex-1" placeholder="Résultat pour clôturer" value={outcome} onChange={(e) => setOutcome(e.target.value)} aria-label="Résultat" />
           <Button size="sm" onClick={() => update({ status: 'closed', outcome }, 'Incident clôturé')}>Clôturer</Button>
         </div>
