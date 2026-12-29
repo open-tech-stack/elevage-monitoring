@@ -10,5 +10,5 @@ export function Loaded({ children }: { children: (data: PlatformSnapshot) => Rea
   return data ? <>{children(data)}</> : <Skeleton />;
 }
 export const expiring = (until: string | null) => !!until && until <= addDays(today(), 15);
-export const statusTone = { active: 'primary', suspended: 'warn', terminated: 'danger' } as const;
-export const statusText = { active: 'Actif', suspended: 'Suspendu', terminated: 'Résilié' } as const;
+export const statusTone = { active: 'primary', suspended: 'warn', terminated: 'danger', expired: 'danger' } as const;
+export const statusText = { active: 'Actif', suspended: 'Suspendu', terminated: 'Résilié', expired: 'Expiré' } as const;

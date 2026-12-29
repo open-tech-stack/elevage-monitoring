@@ -5,6 +5,7 @@ import { http } from './http';
 import { setTokens } from './tokens';
 import { ApiBatch, ApiFarm, ApiMember, ApiUser, batchesOf, defaultSettings, farmOf, membershipOf, roleOf, speciesOf, speciesToApi, staticTemplates } from './mappers';
 import { addBatchEvent, addTreatment, loadDeaths, loadIncidents, loadTreatments, openIncident, updateIncident } from './health';
+import { announce, createOwner, loadPlatform, manageSubscription, rejectPayment, resolveAnnouncement, updatePlan, updateUser, verifyPayment } from './platform';
 import { askAssistant, messagesOf, rateMessage } from './assistant';
 import { addMoney, generatePayslips, loadMoney, reviewMoney, updatePayslip } from './finance';
 import { applyProtocol, createStockItem, loadJournal, loadStock, purchase } from './production';
@@ -173,6 +174,16 @@ const routes: Route[] = [
   ['POST', e.transactionReview(':id'), ({ params, body }) => reviewMoney(params.id, String(body.decision))],
   ['POST', e.payslip(':id'), ({ params, body }) => updatePayslip(params.id, body)],
   ['POST', e.payslips(':farmId'), ({ params, body }) => generatePayslips(params.farmId, String(body.month))],
+  // Console Open Numeric
+  ['GET', e.platform, () => loadPlatform()],
+  ['PATCH', e.platformSubscription(':id'), ({ params, body }) => manageSubscription(params.id, body)],
+  ['POST', e.platformPayment(':id'), ({ params, body }) => (body.decision === 'reject' ? rejectPayment(params.id, String(body.reason ?? '')) : verifyPayment(params.id, body))],
+  ['PATCH', e.platformPlan(':id'), ({ params, body }) => updatePlan(params.id, body)],
+  ['POST', e.platformOwners, ({ body }) => createOwner(body)],
+  ['PATCH', e.platformUser(':id'), ({ params, body }) => updateUser(params.id, body)],
+  ['POST', e.platformAnnouncements, ({ body }) => announce(body)],
+  ['PATCH', e.platformAnnouncement(':id'), ({ params, body }) => resolveAnnouncement(params.id, !!body.active)],
+  ['PATCH', e.platformFarm(':id'), async () => { throw new ApiError(422, 'Pour bloquer une ferme, suspendez l’abonnement de son propriétaire (page Abonnements).'); }],
   // Assistant IA
   ['POST', e.assistant(':farmId'), async ({ params, body }) => askAssistant(params.farmId, (await http<ApiUser>('GET', '/auth/me')).id, String(body.text ?? ''))],
   ['PATCH', e.aiRating(':id'), async ({ params, body }) => rateMessage(params.id, body.rating === 'down' ? 'down' : 'up')],

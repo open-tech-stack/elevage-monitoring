@@ -41,6 +41,7 @@ export const endpoints = {
   platform: '/admin',
   platformPartners: '/admin/partners',
   platformPartner: (id: string) => `/admin/partners/${id}`,
+  platformPayment: (id: string) => `/admin/payments/${id}`,
   platformSubscription: (id: string) => `/admin/subscriptions/${id}`,
   platformTemplate: (code: string) => `/admin/templates/${code}/validate`,
   platformGuide: (id: string) => `/admin/guides/${id}`,

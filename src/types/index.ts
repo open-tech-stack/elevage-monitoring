@@ -81,7 +81,7 @@ export interface Plan {
   limits: { farms: number; supervisors: number; agents: number; batches: number; aiQuota: number };
   features: Record<FeatureKey, boolean>;
 }
-export type SubscriptionStatus = 'active' | 'suspended' | 'terminated';
+export type SubscriptionStatus = 'active' | 'suspended' | 'terminated' | 'expired';
 export interface Subscription {
   id: string; farmId: string; plan: PlanId; status: SubscriptionStatus; until: string | null; reference: string;
   history: { at: string; by: string; action: string }[];

@@ -13,10 +13,14 @@ export function Subscriptions() {
   const { run, pending } = useAction();
   const [target, setTarget] = useState<{ id: string; farm: string; action: 'activate' | 'extend' | 'terminate' | 'suspend' | 'resume' | 'change' } | null>(null);
   const [v, setV] = useState({ plan: 'pro', months: '12', reference: '' });
+  const [pay, setPay] = useState<{ id: string; owner: string; amount: string; reference: string; from: string } | null>(null);
   const titles = { activate: 'Activer une formule', change: 'Changer de formule', extend: 'Prolonger', terminate: 'Résilier', suspend: 'Suspendre', resume: 'Reprendre' };
   return <Loaded>{(d) => (
     <>
       <PageHeader title="Abonnements" subtitle="Paiement reçu en dehors de la plateforme, puis activation, prolongation ou résiliation ici." />
+      {!!d.payments?.length && <Card title={`Paiements déclarés à vérifier (${d.payments.length})`} className="mb-4"><Table head={['Propriétaire', 'Formule', 'Attendu', 'Déclaré', 'Référence', '']} rows={d.payments.map((p) => [<b key="o">{p.owner}</b>, `${p.planId} · ${p.months} mois`, money(p.expected), p.declared ? money(p.declared) : '—', p.reference ?? '—',
+        <span key="a" className="flex justify-end gap-1"><Button size="sm" onClick={() => setPay({ id: p.id, owner: p.owner, amount: String(p.declared ?? p.expected), reference: p.reference ?? '', from: p.from ?? '' })}>Vérifier</Button>
+          <Button size="sm" variant="danger" onClick={() => { const reason = prompt(`Motif du rejet pour ${p.owner} ?`); if (reason && reason.trim().length >= 3) run(() => platformService.rejectPayment(p.id, reason.trim()), 'Déclaration rejetée'); }}>Rejeter</Button></span>])} /></Card>}
       <Card><Table head={['Ferme', 'Formule', 'État', 'Échéance', 'Référence', 'Actions']} rows={d.farms.map((f) => {
         const s = f.subscription!;
         const open = (action: NonNullable<typeof target>['action']) => { setTarget({ id: s.id, farm: f.name, action }); setV({ plan: s.plan === 'discovery' ? 'standard' : s.plan, months: '12', reference: '' }); };
@@ -30,6 +34,15 @@ export function Subscriptions() {
           </span>];
       })} /></Card>
       <Card title="Historique récent" className="mt-4"><ul className="space-y-1.5 text-xs">{d.farms.flatMap((f) => f.subscription!.history.map((h) => ({ ...h, farm: f.name }))).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 12).map((h, i) => <li key={i} className="flex gap-3"><span className="shrink-0 tabular-nums text-muted">{h.at}</span><span><b>{h.farm}</b> · {h.action}</span></li>)}</ul></Card>
+      <Modal open={!!pay} onClose={() => setPay(null)} title={pay ? `Vérifier le paiement de ${pay.owner}` : ''}>
+        {pay && <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); if (await run(() => platformService.verifyPayment(pay.id, { receivedAmount: pay.amount, receivedReference: pay.reference, receivedFrom: pay.from }), 'Paiement vérifié, abonnement activé')) setPay(null); }}>
+          <p className="text-sm text-muted">Saisissez ce que vous voyez dans Orange Money : le montant doit être égal au prix et l’identifiant de transaction n’avoir jamais servi.</p>
+          <Field label="Montant reçu (F)"><input type="number" min="1" className="field" value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} required /></Field>
+          <Field label="Identifiant de la transaction"><input className="field" value={pay.reference} onChange={(e) => setPay({ ...pay, reference: e.target.value })} required /></Field>
+          <Field label="Numéro de l’expéditeur" hint="Facultatif"><input className="field" value={pay.from} onChange={(e) => setPay({ ...pay, from: e.target.value })} /></Field>
+          <Button type="submit" className="w-full" loading={pending}>Confirmer et activer</Button>
+        </form>}
+      </Modal>
       <Modal open={!!target} onClose={() => setTarget(null)} title={target ? `${titles[target.action]} : ${target.farm}` : ''}>
         {target && <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); if (await run(() => platformService.subscription(target.id, { action: target.action, ...v, months: Number(v.months) }), 'Abonnement mis à jour')) setTarget(null); }}>
           {['activate', 'change'].includes(target.action) && <Field label="Formule"><select className="field" value={v.plan} onChange={(e) => setV({ ...v, plan: e.target.value })}>{d.plans.map((p) => <option key={p.id} value={p.id}>{p.name} · {money(p.priceMonthly)}/mois</option>)}</select></Field>}

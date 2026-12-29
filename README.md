@@ -24,6 +24,7 @@ Sans cette variable, tout reste sur la fausse API locale. Avec elle, les écrans
 | 4 | Production : alimentation (débite le stock), pesées, suivi de l’eau, notes, ajouts et pertes ; stock (ajout d’article, entrées notées, mouvements, prévision de rupture) ; protocole de l’espèce appliqué à la création d’un lot (tâches créées et assignées) ; photos de preuve envoyées dans le stockage privé et affichées avec la connexion |
 | 5 | Finances et paie : dépenses (un superviseur propose, le propriétaire valide ou rejette), part déjà payée, ventes avec alerte de délai d’attente, achats de stock notés en dépense, fiches de paie du mois générées depuis les salaires de l’équipe, avance et prime, paiement noté |
 | 6 | Assistant IA : questions envoyées à la passerelle IA du serveur (quota de la formule du propriétaire, filtre médicament/dose), historique gardé dans l’onglet seulement, notes utile/inutile |
+| 7 | Console Open Numeric : abonnements par propriétaire (vérification des paiements Orange Money déclarés, activation en espèces, prolongation, suspension, résiliation), utilisateurs (code, blocage, signalement), formules, annonces, fermes et journal d’audit lus depuis les services |
 | à venir | Finances et paie, guides, assistant IA, espace Open Numeric ; discussion et photos d’incident |
 
 Le code du branchement est dans `src/lib/api/real/` (client HTTP, jetons, correspondances serveur ↔ écrans).
