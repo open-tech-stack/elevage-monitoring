@@ -18,6 +18,7 @@ export const endpoints = {
   transactions: (farmId: string) => `/farms/${farmId}/money`,
   transactionReview: (id: string) => `/money/${id}/validate`,
   purchases: (farmId: string) => `/farms/${farmId}/purchases`,
+  stockItems: (farmId: string) => `/farms/${farmId}/stock`,
   treatments: (farmId: string) => `/farms/${farmId}/treatments`,
   incidents: (farmId: string) => `/farms/${farmId}/incidents`,
   incident: (id: string) => `/incidents/${id}`,

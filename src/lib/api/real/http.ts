@@ -33,13 +33,15 @@ function refresh(): Promise<boolean> {
   return refreshing;
 }
 
-export async function http<T>(method: Method, path: string, body?: unknown, { auth = true }: Options = {}): Promise<T> {
+/** Requête authentifiée (jeton renouvelé au besoin). `body` peut être du JSON ou un FormData (envoi de fichier). */
+export async function authedFetch(method: Method, path: string, body?: unknown, { auth = true }: Options = {}): Promise<Response> {
+  const form = typeof FormData !== 'undefined' && body instanceof FormData;
   const send = () => {
     const headers: Record<string, string> = {};
-    if (body !== undefined) headers['content-type'] = 'application/json';
+    if (body !== undefined && !form) headers['content-type'] = 'application/json';
     const t = getTokens();
     if (auth && t) headers.authorization = `Bearer ${t.accessToken}`;
-    return fetch(`${API_URL}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    return fetch(`${API_URL}${path}`, { method, headers, body: body === undefined ? undefined : form ? (body as FormData) : JSON.stringify(body) });
   };
   let res: Response;
   try { res = await send(); } catch { throw new ApiError(503, 'Le serveur est injoignable. Vérifiez votre connexion et réessayez.'); }
@@ -47,6 +49,11 @@ export async function http<T>(method: Method, path: string, body?: unknown, { au
     try { res = await send(); } catch { throw new ApiError(503, 'Le serveur est injoignable. Vérifiez votre connexion et réessayez.'); }
   }
   if (!res.ok) throw await toError(res);
+  return res;
+}
+
+export async function http<T>(method: Method, path: string, body?: unknown, options: Options = {}): Promise<T> {
+  const res = await authedFetch(method, path, body, options);
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
 }

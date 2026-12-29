@@ -13,8 +13,7 @@ export function EventModal({ batch, open, onClose }: { batch: Batch; open: boole
   const { run, pending } = useAction();
   const fish = batch.species === 'catfish';
   const all: EventType[] = ['death', 'sick', 'feeding', 'weighing', ...(fish ? (['water'] as EventType[]) : []), 'note', ...(role === 'agent' ? [] : (['loss', 'add'] as EventType[]))];
-  // Avec le vrai serveur, seuls les décès et les sujets malades sont reliés pour l’instant.
-  const types = realMode ? all.filter((t) => t === 'death' || t === 'sick') : all;
+  const types = all;
   const [type, setType] = useState<EventType>('death');
   const [v, setV] = useState({ quantity: '', weightG: '', temp: '', ph: '', o2: '', note: '', cause: 'UNKNOWN' });
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setV({ ...v, [k]: e.target.value });

@@ -8,6 +8,7 @@ export const operationService = {
   addMoney: (farmId: string, input: Input) => request('POST', endpoints.transactions(farmId), input),
   reviewMoney: (id: string, decision: 'approve' | 'reject') => request('POST', endpoints.transactionReview(id), { decision }),
   purchase: (farmId: string, input: Input) => request('POST', endpoints.purchases(farmId), input),
+  addStockItem: (farmId: string, input: Input) => request('POST', endpoints.stockItems(farmId), input),
   addTreatment: (farmId: string, input: Input) => request('POST', endpoints.treatments(farmId), input),
   openIncident: (farmId: string, input: Input) => request('POST', endpoints.incidents(farmId), input),
   updateIncident: (id: string, input: Input) => request('PATCH', endpoints.incident(id), input),

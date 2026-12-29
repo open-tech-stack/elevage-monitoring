@@ -5,6 +5,7 @@ import { http } from './http';
 import { setTokens } from './tokens';
 import { ApiBatch, ApiFarm, ApiMember, ApiUser, batchesOf, defaultSettings, farmOf, membershipOf, roleOf, speciesOf, speciesToApi, staticTemplates } from './mappers';
 import { addBatchEvent, addTreatment, loadDeaths, loadIncidents, loadTreatments, openIncident, updateIncident } from './health';
+import { applyProtocol, createStockItem, loadJournal, loadStock, purchase } from './production';
 import { createTasks, loadTasks, postponeTask, removeTask, reviewTask, submitTask, updateTask } from './tasks';
 import type { Announcement, Farm, FeatureKey, Plan, Role, Subscription } from '@/types';
 
@@ -17,6 +18,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 interface AuthResponse { accessToken: string; refreshToken: string; user: ApiUser }
 /** Le serveur donne l'abonnement du propriétaire : on le retrouve pour chaque ferme. */
 const batchFarm = new Map<string, string>();
+const batchSpecies = new Map<string, string>();
 const publicUser = (u: ApiUser) => ({ id: u.id, name: u.name, phone: u.phone, language: 'fr', active: u.status === 'ACTIVE', isPlatform: u.platformRole !== 'NONE', blockedReason: u.blockedReason ?? undefined, suspicious: u.suspicious });
 
 const ALL_FEATURES: Record<FeatureKey, boolean> = { assistant: true, finance: true, simulator: true, payroll: true, reports: true, partners: true, exports: true };
@@ -34,7 +36,7 @@ const lockReasons: Record<string, string> = {
 };
 
 async function snapshot(farmId: string) {
-  const [meUser, farm, batchesRaw, membersRaw, notifs, anns, tasks, incidents, deaths, treatments] = await Promise.all([
+  const [meUser, farm, batchesRaw, membersRaw, notifs, anns, tasks, incidents, deaths, treatments, journal, stockData] = await Promise.all([
     http<ApiUser>('GET', '/auth/me'),
     http<ApiFarm>('GET', `/farms/${farmId}`),
     http<unknown>('GET', `/farms/${farmId}/batches`),
@@ -45,10 +47,12 @@ async function snapshot(farmId: string) {
     loadIncidents(farmId),
     loadDeaths(farmId),
     loadTreatments(farmId),
+    loadJournal(farmId).catch(() => []),
+    loadStock(farmId).catch(() => ({ stock: [], moves: [] })),
   ]);
   const role = roleOf(farm.myRole);
   const batches = batchesOf(list<ApiBatch>(batchesRaw));
-  batches.forEach((b) => batchFarm.set(b.id, farmId));
+  batches.forEach((b) => { batchFarm.set(b.id, farmId); batchSpecies.set(b.id, speciesToApi(b.species)); });
   const owner = farm.myRole === 'OWNER';
   const sub = owner ? await http<MySub>('GET', '/subscriptions/me').catch(() => null) : null;
   const plan = sub?.subscription?.plan ? planOf(sub.subscription.plan) : fallbackPlan;
@@ -76,15 +80,16 @@ async function snapshot(farmId: string) {
   const species = [...new Set(batches.map((b) => b.species))];
   return {
     farm: farmOf(farm, species), role, batches,
-    events: deaths, tasks, transactions: [], stock: [], stockMoves: [], treatments, incidents, notifications, payslips: [],
+    events: [...deaths, ...journal], tasks, transactions: [], stock: stockData.stock, stockMoves: stockData.moves, treatments, incidents, notifications, payslips: [],
     members, templates: staticTemplates, guides: [], progress: [], partners: [],
     subscription, aiMode: 'live', plan, locked, lockReason, announcements, aiMessages: [], audit: [], seesMargin: owner,
   };
 }
 
-async function createBatch(farmId: string, b: Record<string, any>) {
+async function createBatch(farmId: string, b: Record<string, any>, { protocol = true } = {}) {
   const created = await http<ApiBatch>('POST', `/farms/${farmId}/batches`, { species: speciesToApi(b.species), name: String(b.name || 'Nouveau lot'), initialCount: Math.round(Number(b.initialCount)), startedOn: b.startDate || today() });
-  batchFarm.set(created.id, farmId);
+  batchFarm.set(created.id, farmId); batchSpecies.set(created.id, created.species);
+  if (protocol) await applyProtocol(farmId, created.id, created.species);
   return batchesOf([created])[0];
 }
 async function addMember(farmId: string, m: Record<string, any>) {
@@ -117,9 +122,12 @@ const routes: Route[] = [
   ['POST', e.farms, async ({ body }) => {
     const farm = await http<ApiFarm>('POST', '/farms', { name: String(body.name ?? ''), location: body.region ? String(body.region) : undefined });
     try {
-      for (const b of body.batches ?? []) await createBatch(farm.id, b);
+      const created = [];
+      for (const b of body.batches ?? []) created.push(await createBatch(farm.id, b, { protocol: false }));
       const codes = [];
       for (const m of body.members ?? []) codes.push(await addMember(farm.id, m));
+      // Les tâches se créent une fois l'équipe en place, pour que chaque tâche ait son responsable.
+      for (const b of created) await applyProtocol(farm.id, b.id, speciesToApi(b.species));
       return { farmId: farm.id, codes };
     } catch (err) {
       throw new ApiError((err as ApiError).status ?? 500, `La ferme « ${farm.name} » est créée, mais la suite a échoué : ${(err as Error).message}`);
@@ -146,8 +154,11 @@ const routes: Route[] = [
   ['POST', e.batchEvents(':batchId'), ({ params, body }) => {
     const farmId = batchFarm.get(params.batchId);
     if (!farmId) throw new ApiError(404, 'Lot introuvable. Rechargez la page.');
-    return addBatchEvent(farmId, params.batchId, body);
+    return addBatchEvent(farmId, params.batchId, batchSpecies.get(params.batchId) ?? 'BROILER', body);
   }],
+  // Stock
+  ['POST', e.stockItems(':farmId'), ({ params, body }) => createStockItem(params.farmId, body)],
+  ['POST', e.purchases(':farmId'), ({ body }) => purchase(body)],
   ['POST', e.notifications, async () => { await http('POST', '/notifications/read-all', {}); return null; }],
   // Abonnement et paiement (le propriétaire choisit sa formule avant de créer sa ferme)
   ['GET', e.billingPlans, async () => (await http<ApiPlan[]>('GET', '/plans', undefined, { auth: false })).map(planOf)],

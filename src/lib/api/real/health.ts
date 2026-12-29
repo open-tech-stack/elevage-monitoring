@@ -1,6 +1,7 @@
 import type { BatchEvent, Incident, Treatment } from '@/types';
 import { ApiError } from '../errors';
 import { http } from './http';
+import { recordEvent } from './production';
 
 interface Page<T> { items: T[]; meta: { totalPages: number } }
 async function all<T>(path: string): Promise<T[]> {
@@ -56,7 +57,7 @@ export const loadDeaths = async (farmId: string): Promise<BatchEvent[]> =>
     id: m.id, farmId: m.farmId, batchId: m.batchId, type: 'death' as const, quantity: m.count, date: day(m.occurredOn), time: hhmm(m.createdAt), by: m.recordedBy, note: m.note ?? undefined,
   }));
 
-export async function addBatchEvent(farmId: string, batchId: string, b: Record<string, any>) {
+export async function addBatchEvent(farmId: string, batchId: string, species: string, b: Record<string, any>) {
   if (b.type === 'death') {
     const count = Math.round(Number(b.quantity));
     if (!(count >= 1)) throw new ApiError(422, 'Indiquez le nombre de sujets.');
@@ -70,7 +71,7 @@ export async function addBatchEvent(farmId: string, batchId: string, b: Record<s
     });
     return { ok: true };
   }
-  throw new ApiError(501, 'Cette saisie n’est pas encore reliée au serveur : seuls les décès et les sujets malades le sont pour l’instant.');
+  return recordEvent(farmId, batchId, species, b);
 }
 
 // ───────────── Soins et traitements

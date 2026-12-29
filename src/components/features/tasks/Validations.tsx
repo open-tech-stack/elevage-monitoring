@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useFarm } from '@/context/FarmContext';
 import { useAction } from '@/hooks/useAction';
 import { taskService } from '@/services/task.service';
+import { SecureImage } from '@/components/ui/SecureImage';
 import { Badge, Button, Card, Empty, Field, Modal, PageHeader } from '@/components/ui';
 import { fmtDate } from '@/lib/date';
 
@@ -28,8 +29,7 @@ export function Validations() {
             </div>
             <div className="mt-2 rounded-xl bg-surface-2 p-3 text-sm">
               {t.status === 'postpone' ? t.comment : [t.proof?.kg !== undefined && `${t.proof.kg} kg distribués`, t.proof?.totalKg && `${t.proof.count} pesés, ${t.proof.totalKg} kg`, t.proof?.o2 !== undefined && `O₂ ${t.proof.o2} mg/L`, t.proof?.ph !== undefined && `pH ${t.proof.ph}`, t.proof?.temp !== undefined && `${t.proof.temp} °C`, t.proof?.note].filter(Boolean).join(' · ') || 'Sans commentaire'}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {t.proof?.photo && <img src={t.proof.photo} alt="Preuve" className="mt-2 max-h-40 rounded-lg" />}
+              {t.proof?.photo && <SecureImage src={t.proof.photo} alt="Preuve" className="mt-2 max-h-40 rounded-lg" />}
             </div>
             <div className="mt-3 flex gap-2">
               <Button size="sm" className="flex-1" loading={pending} onClick={() => run(() => taskService.review(t.id, 'approve'), 'Validé')}><Check className="size-3.5" />Valider</Button>

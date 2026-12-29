@@ -9,6 +9,9 @@ import { taskService } from '@/services/task.service';
 import { Badge, Button, Card, Empty, Field, Modal } from '@/components/ui';
 import { categoryLabel, roleLabel, statusMeta } from '@/config/labels';
 import { readPhoto } from '@/lib/files';
+import { realMode } from '@/lib/api/config';
+import { uploadFile } from '@/lib/api/real/media';
+import { SecureImage } from '@/components/ui/SecureImage';
 import { fmtDate, today } from '@/lib/date';
 import type { TaskProof } from '@/types';
 
@@ -23,7 +26,7 @@ function ProofView({ proof }: { proof: TaskProof }) {
       {values.map((v) => <p key={v} className="font-medium">{v}</p>)}
       {proof.note && <p className="rounded-xl bg-surface-2 p-3">{proof.note}</p>}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {proof.photo && <img src={proof.photo} alt="Preuve envoyée" className="max-h-72 rounded-xl border border-line" />}
+      {proof.photo && <SecureImage src={proof.photo} alt="Preuve envoyée" className="max-h-72 rounded-xl border border-line" />}
     </div>
   );
 }
@@ -34,6 +37,7 @@ function SubmitForm({ taskId }: { taskId: string }) {
   const { run, pending } = useAction();
   const [form, setForm] = useState({ note: '', kg: task.plannedKg?.toString() ?? '', count: '', totalKg: '', temp: '', ph: '', o2: '' });
   const [photo, setPhoto] = useState<string>();
+  const [photoFile, setPhotoFile] = useState<File>();
   const [postpone, setPostpone] = useState(false);
   const [reason, setReason] = useState('');
   const [newTime, setNewTime] = useState('');
@@ -44,6 +48,12 @@ function SubmitForm({ taskId }: { taskId: string }) {
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     const proof: TaskProof = { note: form.note.trim() || undefined, photo };
+    // Avec le vrai serveur, la photo part dans le stockage privé et la tâche n'en garde que la référence.
+    if (realMode && photoFile) {
+      const ref = await run(() => uploadFile(photoFile, { farmId: task.farmId, purpose: 'TASK_PROOF', refType: 'TASK', refId: task.id }));
+      if (!ref) return;
+      proof.photo = ref;
+    }
     if (task.category === 'feeding') proof.kg = num(form.kg);
     if (task.category === 'weighing') { proof.count = num(form.count); proof.totalKg = num(form.totalKg); }
     if (task.category === 'water' && task.proofRequired) { proof.temp = num(form.temp); proof.ph = num(form.ph); proof.o2 = num(form.o2); }
@@ -60,10 +70,9 @@ function SubmitForm({ taskId }: { taskId: string }) {
         <Field label="Commentaire"><textarea className="field" rows={2} value={form.note} onChange={set('note')} placeholder="Ce que vous avez vu ou fait" /></Field>
         <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line p-3 text-sm font-semibold text-muted hover:border-primary hover:text-primary">
           <Camera className="size-4" />{photo ? 'Changer la photo' : 'Ajouter une photo'}
-          <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setPhoto(await run(() => readPhoto(f))); }} />
+          <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; if (realMode) { setPhotoFile(f); setPhoto(URL.createObjectURL(f)); } else setPhoto(await run(() => readPhoto(f))); }} />
         </label>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {photo && <img src={photo} alt="Aperçu" className="max-h-52 rounded-xl" />}
+        {photo && <SecureImage src={photo} alt="Aperçu" className="max-h-52 rounded-xl" />}
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button type="submit" size="lg" className="flex-1" loading={pending}><Check className="size-5" />{task.proofRequired ? 'Envoyer à valider' : 'C’est fait'}</Button>
           <Button variant="secondary" size="lg" onClick={() => setPostpone(true)}><Clock className="size-4" />Demander un report</Button>
