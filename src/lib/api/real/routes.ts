@@ -5,6 +5,7 @@ import { http } from './http';
 import { setTokens } from './tokens';
 import { ApiBatch, ApiFarm, ApiMember, ApiUser, batchesOf, defaultSettings, farmOf, membershipOf, roleOf, speciesOf, speciesToApi, staticTemplates } from './mappers';
 import { addBatchEvent, addTreatment, loadDeaths, loadIncidents, loadTreatments, openIncident, updateIncident } from './health';
+import { askAssistant, messagesOf, rateMessage } from './assistant';
 import { addMoney, generatePayslips, loadMoney, reviewMoney, updatePayslip } from './finance';
 import { applyProtocol, createStockItem, loadJournal, loadStock, purchase } from './production';
 import { createTasks, loadTasks, postponeTask, removeTask, reviewTask, submitTask, updateTask } from './tasks';
@@ -84,7 +85,7 @@ async function snapshot(farmId: string) {
     farm: farmOf(farm, species), role, batches,
     events: [...deaths, ...journal], tasks, transactions: money.transactions, stock: stockData.stock, stockMoves: stockData.moves, treatments, incidents, notifications, payslips: money.payslips,
     members, templates: staticTemplates, guides: [], progress: [], partners: [],
-    subscription, aiMode: 'live', plan, locked, lockReason, announcements, aiMessages: [], audit: [], seesMargin: owner,
+    subscription, aiMode: 'live', plan, locked, lockReason, announcements, aiMessages: messagesOf(farmId, meUser.id), audit: [], seesMargin: owner,
   };
 }
 
@@ -172,6 +173,9 @@ const routes: Route[] = [
   ['POST', e.transactionReview(':id'), ({ params, body }) => reviewMoney(params.id, String(body.decision))],
   ['POST', e.payslip(':id'), ({ params, body }) => updatePayslip(params.id, body)],
   ['POST', e.payslips(':farmId'), ({ params, body }) => generatePayslips(params.farmId, String(body.month))],
+  // Assistant IA
+  ['POST', e.assistant(':farmId'), async ({ params, body }) => askAssistant(params.farmId, (await http<ApiUser>('GET', '/auth/me')).id, String(body.text ?? ''))],
+  ['PATCH', e.aiRating(':id'), async ({ params, body }) => rateMessage(params.id, body.rating === 'down' ? 'down' : 'up')],
   ['POST', e.notifications, async () => { await http('POST', '/notifications/read-all', {}); return null; }],
   // Abonnement et paiement (le propriétaire choisit sa formule avant de créer sa ferme)
   ['GET', e.billingPlans, async () => (await http<ApiPlan[]>('GET', '/plans', undefined, { auth: false })).map(planOf)],
