@@ -22,6 +22,7 @@ Sans cette variable, tout reste sur la fausse API locale. Avec elle, les écrans
 | 2 | Tâches : création (avec répétition), modification, suppression, « c’est fait », envoi avec preuve à valider, refus, demandes de report et leur décision, score de la ferme |
 | 3 | Santé : décès (avec cause) et sujets malades saisis depuis le lot, signalement et clôture d’incident, traitements avec délai d’attente ; effectif et mortalité du tableau de bord calculés depuis le serveur |
 | 4 | Production : alimentation (débite le stock), pesées, suivi de l’eau, notes, ajouts et pertes ; stock (ajout d’article, entrées notées, mouvements, prévision de rupture) ; protocole de l’espèce appliqué à la création d’un lot (tâches créées et assignées) ; photos de preuve envoyées dans le stockage privé et affichées avec la connexion |
+| 5 | Finances et paie : dépenses (un superviseur propose, le propriétaire valide ou rejette), part déjà payée, ventes avec alerte de délai d’attente, achats de stock notés en dépense, fiches de paie du mois générées depuis les salaires de l’équipe, avance et prime, paiement noté |
 | à venir | Finances et paie, guides, assistant IA, espace Open Numeric ; discussion et photos d’incident |
 
 Le code du branchement est dans `src/lib/api/real/` (client HTTP, jetons, correspondances serveur ↔ écrans).

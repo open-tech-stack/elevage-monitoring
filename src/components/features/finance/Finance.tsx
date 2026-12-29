@@ -4,6 +4,7 @@ import { Check, Plus, X } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useFarm } from '@/context/FarmContext';
 import { useAction } from '@/hooks/useAction';
+import { useToast } from '@/context/ToastContext';
 import { operationService } from '@/services/operation.service';
 import { Badge, Button, Card, Field, Modal, PageHeader, Stat, Table, Tabs } from '@/components/ui';
 import { finance } from '@/lib/calc';
@@ -13,6 +14,7 @@ import { tooltipStyle } from '../dashboard/TasksChart';
 export function Finance() {
   const { transactions, batches, farm, role, userName, seesMargin } = useFarm();
   const { run, pending } = useAction();
+  const toast = useToast();
   const [tab, setTab] = useState<'all' | 'expense' | 'income'>('all');
   const [form, setForm] = useState<null | 'expense' | 'income'>(null);
   const blank = { label: '', amount: '', paid: '', category: 'Aliment', batchId: '', quantity: '', date: today() };
@@ -45,7 +47,7 @@ export function Finance() {
           <Badge key="s" tone={t.status === 'pending' ? 'warn' : t.paid < t.amount ? 'accent' : 'primary'}>{t.status === 'pending' ? 'À valider' : t.paid < t.amount ? `Reste ${money(t.amount - t.paid)}` : 'Payé'}</Badge>])} /></Card>
       </div>
       <Modal open={!!form} onClose={() => setForm(null)} title={form === 'income' ? 'Noter une vente' : 'Noter une dépense'}>
-        <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); if (await run(() => operationService.addMoney(farm.id, { ...v, type: form }), 'Enregistré')) setForm(null); }}>
+        <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); const r = await run(() => operationService.addMoney(farm.id, { ...v, type: form }), 'Enregistré') as { warnings?: Array<{ productName: string; daysLeft: number }> } | undefined; if (r) { setForm(null); r.warnings?.forEach((w) => toast(`Attention : délai d’attente en cours pour ${w.productName} (encore ${w.daysLeft} j).`, 'error')); } }}>
           <Field label="Libellé"><input className="field" value={v.label} onChange={set('label')} required /></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Montant (F)"><input type="number" min="1" className="field" value={v.amount} onChange={set('amount')} required /></Field>

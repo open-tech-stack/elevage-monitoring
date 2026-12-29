@@ -12,6 +12,7 @@ export const operationService = {
   addTreatment: (farmId: string, input: Input) => request('POST', endpoints.treatments(farmId), input),
   openIncident: (farmId: string, input: Input) => request('POST', endpoints.incidents(farmId), input),
   updateIncident: (id: string, input: Input) => request('PATCH', endpoints.incident(id), input),
+  generatePayslips: (farmId: string, month: string) => request('POST', endpoints.payslips(farmId), { month }),
   payslip: (id: string, input: Input) => request('POST', endpoints.payslip(id), input),
   readNotifications: (ids?: string[]) => request('POST', endpoints.notifications, { ids }),
   saveProgress: (guideId: string, score?: number) => request('POST', endpoints.progress, { guideId, score }),

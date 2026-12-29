@@ -86,6 +86,17 @@ export const operationRoutes: Route[] = [
     }
     return incident;
   }],
+  ['POST', e.payslips(':farmId'), (ctx) => {
+    requireMember(ctx, ctx.params.farmId, ['admin']);
+    requireFeature(ctx.db, ctx.params.farmId, 'payroll');
+    const month = String(ctx.body.month || today().slice(0, 7));
+    const mine = ctx.db.payslips.filter((p) => p.farmId === ctx.params.farmId);
+    const latest = new Map(mine.map((p) => [p.userId, p]));
+    const fresh = [...latest.values()].filter((p) => !mine.some((x) => x.userId === p.userId && x.month === month));
+    if (!fresh.length) throw new ApiError(422, 'Toutes les fiches de ce mois existent déjà.');
+    fresh.forEach((p) => ctx.db.payslips.push({ id: uid('ps'), farmId: p.farmId, userId: p.userId, month, salary: p.salary, advance: 0, bonus: 0, paid: false }));
+    return { ok: true, created: fresh.length };
+  }],
   ['POST', e.payslip(':id'), (ctx) => {
     const slip = find(ctx.db.payslips, ctx.params.id, 'Fiche');
     const { user } = requireMember(ctx, slip.farmId, ['admin']);

@@ -25,6 +25,7 @@ export const endpoints = {
   members: (farmId: string) => `/farms/${farmId}/members`,
   member: (id: string) => `/members/${id}`,
   memberCode: (id: string) => `/members/${id}/code`,
+  payslips: (farmId: string) => `/farms/${farmId}/payslips`,
   payslip: (id: string) => `/payslips/${id}/pay`,
   notifications: '/notifications/read',
   progress: '/me/progress',

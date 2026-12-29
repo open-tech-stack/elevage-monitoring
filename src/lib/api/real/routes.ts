@@ -5,6 +5,7 @@ import { http } from './http';
 import { setTokens } from './tokens';
 import { ApiBatch, ApiFarm, ApiMember, ApiUser, batchesOf, defaultSettings, farmOf, membershipOf, roleOf, speciesOf, speciesToApi, staticTemplates } from './mappers';
 import { addBatchEvent, addTreatment, loadDeaths, loadIncidents, loadTreatments, openIncident, updateIncident } from './health';
+import { addMoney, generatePayslips, loadMoney, reviewMoney, updatePayslip } from './finance';
 import { applyProtocol, createStockItem, loadJournal, loadStock, purchase } from './production';
 import { createTasks, loadTasks, postponeTask, removeTask, reviewTask, submitTask, updateTask } from './tasks';
 import type { Announcement, Farm, FeatureKey, Plan, Role, Subscription } from '@/types';
@@ -50,6 +51,7 @@ async function snapshot(farmId: string) {
     loadJournal(farmId).catch(() => []),
     loadStock(farmId).catch(() => ({ stock: [], moves: [] })),
   ]);
+  const money = await loadMoney(farmId, farm.myRole === 'OWNER', farm.ownerId).catch(() => ({ transactions: [], payslips: [] }));
   const role = roleOf(farm.myRole);
   const batches = batchesOf(list<ApiBatch>(batchesRaw));
   batches.forEach((b) => { batchFarm.set(b.id, farmId); batchSpecies.set(b.id, speciesToApi(b.species)); });
@@ -80,7 +82,7 @@ async function snapshot(farmId: string) {
   const species = [...new Set(batches.map((b) => b.species))];
   return {
     farm: farmOf(farm, species), role, batches,
-    events: [...deaths, ...journal], tasks, transactions: [], stock: stockData.stock, stockMoves: stockData.moves, treatments, incidents, notifications, payslips: [],
+    events: [...deaths, ...journal], tasks, transactions: money.transactions, stock: stockData.stock, stockMoves: stockData.moves, treatments, incidents, notifications, payslips: money.payslips,
     members, templates: staticTemplates, guides: [], progress: [], partners: [],
     subscription, aiMode: 'live', plan, locked, lockReason, announcements, aiMessages: [], audit: [], seesMargin: owner,
   };
@@ -158,7 +160,18 @@ const routes: Route[] = [
   }],
   // Stock
   ['POST', e.stockItems(':farmId'), ({ params, body }) => createStockItem(params.farmId, body)],
-  ['POST', e.purchases(':farmId'), ({ body }) => purchase(body)],
+  ['POST', e.purchases(':farmId'), async ({ params, body }) => {
+    const item = await purchase(body);
+    // L'achat est aussi noté comme dépense si un montant est donné (sans montant, seul le stock bouge).
+    const amount = Math.round(Number(body.amount));
+    if (amount > 0) await addMoney(params.farmId, { type: 'expense', category: 'Aliment', label: `${Number(body.qty)} ${item.unit} · ${item.name}`, amount, batchId: '' }).catch(() => null);
+    return item;
+  }],
+  // Argent et paie
+  ['POST', e.transactions(':farmId'), ({ params, body }) => addMoney(params.farmId, body)],
+  ['POST', e.transactionReview(':id'), ({ params, body }) => reviewMoney(params.id, String(body.decision))],
+  ['POST', e.payslip(':id'), ({ params, body }) => updatePayslip(params.id, body)],
+  ['POST', e.payslips(':farmId'), ({ params, body }) => generatePayslips(params.farmId, String(body.month))],
   ['POST', e.notifications, async () => { await http('POST', '/notifications/read-all', {}); return null; }],
   // Abonnement et paiement (le propriétaire choisit sa formule avant de créer sa ferme)
   ['GET', e.billingPlans, async () => (await http<ApiPlan[]>('GET', '/plans', undefined, { auth: false })).map(planOf)],
