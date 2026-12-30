@@ -7,6 +7,7 @@ import { operationService } from '@/services/operation.service';
 import { Button, Field } from '@/components/ui';
 import { readPhoto } from '@/lib/files';
 import { realMode } from '@/lib/api/config';
+import { uploadFile } from '@/lib/api/real/media';
 
 export function IncidentForm({ onDone }: { onDone: () => void }) {
   const { batches, farm } = useFarm();
@@ -23,7 +24,7 @@ export function IncidentForm({ onDone }: { onDone: () => void }) {
         <Field label="Gravité"><select className="field" value={v.severity} onChange={set('severity')}><option value="normal">Normale</option><option value="urgent">Urgente</option></select></Field>
       </div>
       <Field label="Que se passe-t-il ?"><textarea className="field" rows={3} value={v.text} onChange={set('text')} required /></Field>
-      {!realMode && <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line p-3 text-sm font-semibold text-muted hover:border-primary"><Camera className="size-4" />{photo ? 'Photo ajoutée' : 'Ajouter une photo'}<input type="file" accept="image/*" capture="environment" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setPhoto(await run(() => readPhoto(f))); }} /></label>}
+      <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line p-3 text-sm font-semibold text-muted hover:border-primary"><Camera className="size-4" />{photo ? 'Photo ajoutée' : 'Ajouter une photo'}<input type="file" accept="image/*" capture="environment" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setPhoto(await run(() => (realMode ? uploadFile(f, { farmId: farm.id, purpose: 'INCIDENT' }) : readPhoto(f)))); }} /></label>
       <Button type="submit" variant="danger" size="lg" className="w-full" loading={pending}>Envoyer le signalement</Button>
     </form>
   );

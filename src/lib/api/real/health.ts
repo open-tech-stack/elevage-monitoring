@@ -27,13 +27,26 @@ const categoryOfType: Record<string, string> = {
   'Maladie': 'DISEASE_SUSPECTED', 'Mortalité': 'SYMPTOM', 'Panne d’eau': 'ENVIRONMENT', 'Panne électrique': 'ENVIRONMENT', 'Matériel cassé': 'ENVIRONMENT', 'Prédateur ou vol': 'PREDATION',
 };
 
-export const incidentOf = (i: ApiIncident): Incident => ({
-  id: i.id, farmId: i.farmId, batchId: i.batchId, type: i.title, severity: i.severity === 'HIGH' ? 'urgent' : 'normal', status: i.status === 'RESOLVED' ? 'closed' : 'open',
+interface ApiComment { id: string; incidentId: string; authorId: string; text: string | null; photo: string | null; createdAt: string }
+type ApiIncidentFull = ApiIncident & { checklist?: Array<{ label: string; done: boolean }> };
+const STATUS: Record<string, Incident['status']> = { OPEN: 'open', IN_PROGRESS: 'progress', RESOLVED: 'closed' };
+
+export const incidentOf = (i: ApiIncidentFull, comments: ApiComment[] = []): Incident => ({
+  id: i.id, farmId: i.farmId, batchId: i.batchId, type: i.title, severity: i.severity === 'HIGH' ? 'urgent' : 'normal', status: STATUS[i.status] ?? 'open',
   openedBy: i.reportedBy, date: day(i.observedOn), time: hhmm(i.createdAt),
-  messages: i.description ? [{ by: i.reportedBy, at: hhmm(i.createdAt), text: i.description }] : [], checklist: [], outcome: i.resolutionNote ?? undefined,
+  messages: [
+    ...(i.description ? [{ by: i.reportedBy, at: hhmm(i.createdAt), text: i.description }] : []),
+    ...comments.map((c) => ({ by: c.authorId, at: hhmm(c.createdAt), text: c.text ?? '', photo: c.photo ?? undefined })),
+  ],
+  checklist: i.checklist ?? [], outcome: i.resolutionNote ?? undefined,
 });
 
-export const loadIncidents = async (farmId: string) => (await all<ApiIncident>(`/health/incidents?farmId=${farmId}`)).map(incidentOf);
+export async function loadIncidents(farmId: string) {
+  const [list, comments] = await Promise.all([all<ApiIncidentFull>(`/health/incidents?farmId=${farmId}`), http<ApiComment[]>('GET', `/health/incident-comments?farmId=${farmId}`).catch(() => [] as ApiComment[])]);
+  return list.map((i) => incidentOf(i, comments.filter((c) => c.incidentId === i.id)));
+}
+
+const DEFAULT_STEPS = ['Constater sur place', 'Mettre en sécurité', 'Informer le responsable'];
 
 export async function openIncident(farmId: string, b: Record<string, any>) {
   const type = String(b.type || 'Autre');
@@ -42,12 +55,26 @@ export async function openIncident(farmId: string, b: Record<string, any>) {
   const created = await http<ApiIncident>('POST', '/health/incidents', {
     farmId, category: categoryOfType[type] ?? 'OTHER', severity: b.severity === 'urgent' ? 'HIGH' : 'MEDIUM', title: type, description: text, batchId: b.batchId || undefined,
   });
-  return incidentOf(created);
+  const withList = await http<ApiIncidentFull>('PUT', `/health/incidents/${created.id}/checklist`, { items: DEFAULT_STEPS.map((label) => ({ label, done: false })) }).catch(() => created);
+  if (b.photo) await http('POST', `/health/incidents/${created.id}/comments`, { photo: String(b.photo) }).catch(() => null);
+  return incidentOf(withList);
 }
 
+/** Message, photo, case cochée, prise en charge ou clôture : chaque action a sa route côté serveur. */
 export async function updateIncident(id: string, b: Record<string, any>) {
-  if (b.status === 'closed') return incidentOf(await http<ApiIncident>('POST', `/health/incidents/${id}/resolve`, { note: b.outcome ? String(b.outcome) : undefined }));
-  throw new ApiError(501, 'La discussion et la liste de contrôle d’un incident ne sont pas encore reliées au serveur. Vous pouvez le clôturer avec son résultat.');
+  if (b.message || b.photo) await http('POST', `/health/incidents/${id}/comments`, { text: b.message ? String(b.message) : undefined, photo: b.photo ? String(b.photo) : undefined });
+  if (b.toggle !== undefined) {
+    const cur = await http<ApiIncidentFull>('GET', `/health/incidents/${id}`);
+    const items = (cur.checklist ?? []).map((c, i) => (i === Number(b.toggle) ? { ...c, done: !c.done } : c));
+    await http('PUT', `/health/incidents/${id}/checklist`, { items });
+  }
+  if (b.status === 'progress') await http('POST', `/health/incidents/${id}/start`, {});
+  if (b.status === 'closed') {
+    const outcome = String(b.outcome ?? '').trim();
+    if (!outcome) throw new ApiError(422, 'Indiquez le résultat pour clôturer.');
+    await http('POST', `/health/incidents/${id}/resolve`, { note: outcome });
+  }
+  return { ok: true };
 }
 
 // ───────────── Pertes (mortalité)

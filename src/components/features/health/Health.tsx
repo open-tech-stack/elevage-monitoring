@@ -9,6 +9,8 @@ import { Badge, Button, Card, Empty, Field, Modal, PageHeader, Table, Tabs, cx }
 import { fmtDate, today } from '@/lib/date';
 import { readPhoto } from '@/lib/files';
 import { realMode } from '@/lib/api/config';
+import { uploadFile } from '@/lib/api/real/media';
+import { SecureImage } from '@/components/ui/SecureImage';
 import type { Incident } from '@/types';
 import { TaskRow } from '../tasks/TaskRow';
 import { IncidentForm } from './IncidentForm';
@@ -29,14 +31,13 @@ export function IncidentCard({ incident }: { incident: Incident }) {
         {incident.messages.map((m, i) => (
           <li key={i} className={cx('w-fit max-w-[85%] rounded-2xl px-3 py-2 text-sm', m.by === me?.user.id ? 'ml-auto bg-primary-soft' : 'bg-surface-2')}>
             <p className="text-[10px] font-bold text-muted">{userName(m.by)} · {m.at}</p>{m.text}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {m.photo && <img src={m.photo} alt="Photo jointe" className="mt-1 max-h-40 rounded-lg" />}
+            {m.photo && <SecureImage src={m.photo} alt="Photo jointe" className="mt-1 max-h-40 rounded-lg" />}
           </li>
         ))}
       </ul>
-      {!closed && !realMode && (
+      {!closed && (
         <form className="mt-2 flex gap-2" onSubmit={async (e) => { e.preventDefault(); if (text.trim() && await update({ message: text })) setText(''); }}>
-          <label className="grid min-h-10 cursor-pointer place-items-center rounded-xl border border-line px-3 text-muted hover:text-primary" aria-label="Joindre une photo"><Camera className="size-4" /><input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { const photo = await run(() => readPhoto(f)); if (photo) update({ photo }, 'Photo envoyée'); } }} /></label>
+          <label className="grid min-h-10 cursor-pointer place-items-center rounded-xl border border-line px-3 text-muted hover:text-primary" aria-label="Joindre une photo"><Camera className="size-4" /><input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { const photo = await run(() => (realMode ? uploadFile(f, { farmId: incident.farmId, purpose: 'INCIDENT', refType: 'INCIDENT', refId: incident.id }) : readPhoto(f))); if (photo) update({ photo }, 'Photo envoyée'); } }} /></label>
           <input className="field" value={text} onChange={(e) => setText(e.target.value)} placeholder="Écrire un message…" aria-label="Message" />
           <Button type="submit" aria-label="Envoyer"><Send className="size-4" /></Button>
         </form>
@@ -45,7 +46,7 @@ export function IncidentCard({ incident }: { incident: Incident }) {
       {closed && incident.outcome && <p className="mt-2 rounded-lg bg-surface-2 p-2 text-sm"><b>Résultat :</b> {incident.outcome}</p>}
       {!closed && role !== 'agent' && (
         <div className="mt-3 flex flex-col gap-2 border-t border-line pt-3 sm:flex-row">
-          {incident.status === 'open' && !realMode && <Button variant="secondary" size="sm" onClick={() => update({ status: 'progress' }, 'Pris en charge')}>Prendre en charge</Button>}
+          {incident.status === 'open' && <Button variant="secondary" size="sm" onClick={() => update({ status: 'progress' }, 'Pris en charge')}>Prendre en charge</Button>}
           <input className="field sm:flex-1" placeholder="Résultat pour clôturer" value={outcome} onChange={(e) => setOutcome(e.target.value)} aria-label="Résultat" />
           <Button size="sm" onClick={() => update({ status: 'closed', outcome }, 'Incident clôturé')}>Clôturer</Button>
         </div>
