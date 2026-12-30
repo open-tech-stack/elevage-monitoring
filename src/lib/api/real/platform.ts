@@ -40,7 +40,7 @@ let planCache: ApiPlan[] = [];
 const dayOf = (iso: string) => iso.slice(0, 10);
 
 export async function loadPlatform() {
-  const [farms, users, subs, plans, anns, daily, audit, payments, guides] = await Promise.all([
+  const [farms, users, subs, plans, anns, daily, audit, payments, guides, taskStats, healthStats, stockStats] = await Promise.all([
     http<ApiFarm[]>('GET', '/farms/platform/all').catch(() => []),
     all<ApiUser>('/users'),
     all<ApiSub>('/subscriptions'),
@@ -50,7 +50,11 @@ export async function loadPlatform() {
     all<{ id: string; type: string; actorId: string | null; farmId: string | null; occurredAt: string }>('/analytics/audit').catch(() => []),
     all<ApiPayment>('/payments?status=SUBMITTED').catch(() => []),
     loadAdminGuides().catch(() => []),
+    http<Array<{ farmId: string; tasksTotal: number; tasksDone: number; lastActivity: string | null }>>('GET', '/tasks/platform/farm-stats').catch(() => []),
+    http<Array<{ farmId: string; openIncidents: number }>>('GET', '/health/platform/farm-stats').catch(() => []),
+    http<Array<{ farmId: string; lowStock: number }>>('GET', '/production/platform/farm-stats').catch(() => []),
   ]);
+  const taskOf = new Map(taskStats.map((t) => [t.farmId, t])); const incOf = new Map(healthStats.map((t) => [t.farmId, t.openIncidents])); const lowOf = new Map(stockStats.map((t) => [t.farmId, t.lowStock]));
   planCache = plans;
   const nameOf = new Map(users.map((u) => [u.id, u.name]));
   const planList = plans.map(planOf);
@@ -73,7 +77,7 @@ export async function loadPlatform() {
       locked: status !== 'active', owner: nameOf.get(f.ownerId) ?? '—',
       members: f.members.filter((m) => m.active).map((m) => ({ name: m.name, role: (m.role === 'SUPERVISOR' ? 'supervisor' : 'agent') as 'supervisor' | 'agent' })),
       batches: f.batches.map((b) => ({ code: b.name, species: speciesOf(b.species), status: b.status === 'ACTIVE' ? 'active' : 'closed' })),
-      tasksTotal: 0, tasksDone: 0, lowStock: 0, openIncidents: 0, lastActivity: null as string | null, aiUsed: 0, aiQuota: plan.limits.aiQuota,
+      tasksTotal: taskOf.get(f.id)?.tasksTotal ?? 0, tasksDone: taskOf.get(f.id)?.tasksDone ?? 0, lowStock: lowOf.get(f.id) ?? 0, openIncidents: incOf.get(f.id) ?? 0, lastActivity: taskOf.get(f.id)?.lastActivity ? taskOf.get(f.id)!.lastActivity!.replace('T', ' ').slice(0, 16) : null, aiUsed: 0, aiQuota: plan.limits.aiQuota,
     };
   });
   const owners = new Set(farms.map((f) => f.ownerId));
