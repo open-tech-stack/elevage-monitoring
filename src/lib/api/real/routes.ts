@@ -6,6 +6,7 @@ import { setTokens } from './tokens';
 import { ApiBatch, ApiFarm, ApiMember, ApiUser, batchesOf, defaultSettings, farmOf, membershipOf, roleOf, speciesOf, speciesToApi, staticTemplates } from './mappers';
 import { addBatchEvent, addTreatment, loadDeaths, loadIncidents, loadTreatments, openIncident, updateIncident } from './health';
 import { announce, createGuide, createOwner, updateGuide, verifyGuide, loadPlatform, manageSubscription, rejectPayment, resolveAnnouncement, updatePlan, updateUser, verifyPayment } from './platform';
+import { addPartner, contactPartner, loadPartners, updatePartner } from './partners';
 import { loadGuides, loadProgress, saveProgress } from './guides';
 import { askAssistant, messagesOf, rateMessage } from './assistant';
 import { addMoney, generatePayslips, loadMoney, reviewMoney, updatePayslip } from './finance';
@@ -40,7 +41,7 @@ const lockReasons: Record<string, string> = {
 };
 
 async function snapshot(farmId: string) {
-  const [meUser, farm, batchesRaw, membersRaw, notifs, anns, tasks, incidents, deaths, treatments, journal, stockData, guides] = await Promise.all([
+  const [meUser, farm, batchesRaw, membersRaw, notifs, anns, tasks, incidents, deaths, treatments, journal, stockData, guides, partners] = await Promise.all([
     http<ApiUser>('GET', '/auth/me'),
     http<ApiFarm>('GET', `/farms/${farmId}`),
     http<unknown>('GET', `/farms/${farmId}/batches`),
@@ -54,6 +55,7 @@ async function snapshot(farmId: string) {
     loadJournal(farmId).catch(() => []),
     loadStock(farmId).catch(() => ({ stock: [], moves: [] })),
     loadGuides(farmId).catch(() => []),
+    loadPartners().catch(() => []),
   ]);
   const money = await loadMoney(farmId, farm.myRole === 'OWNER', farm.ownerId).catch(() => ({ transactions: [], payslips: [] }));
   // Les animaux vendus (service finance, quantités seules) réduisent l'effectif vivant du lot.
@@ -90,7 +92,7 @@ async function snapshot(farmId: string) {
   return {
     farm: farmOf(farm, species), role, batches,
     events: [...deaths, ...journal, ...soldEvents], tasks, transactions: money.transactions, stock: stockData.stock, stockMoves: stockData.moves, treatments, incidents, notifications, payslips: money.payslips,
-    members, templates: staticTemplates, guides, progress: loadProgress(meUser.id), partners: [],
+    members, templates: staticTemplates, guides, progress: loadProgress(meUser.id), partners: partners.filter((p) => p.visible),
     subscription, aiMode: 'live', plan, locked, lockReason, announcements, aiMessages: messagesOf(farmId, meUser.id), audit: [], seesMargin: owner,
   };
 }
@@ -188,6 +190,9 @@ const routes: Route[] = [
   ['PATCH', e.platformUser(':id'), ({ params, body }) => updateUser(params.id, body)],
   ['POST', e.platformAnnouncements, ({ body }) => announce(body)],
   ['PATCH', e.platformAnnouncement(':id'), ({ params, body }) => resolveAnnouncement(params.id, !!body.active)],
+  ['POST', e.partnerContact(':id'), ({ params }) => contactPartner(params.id)],
+  ['POST', e.platformPartners, ({ body }) => addPartner(body)],
+  ['PATCH', e.platformPartner(':id'), ({ params, body }) => updatePartner(params.id, body)],
   ['POST', e.platformGuides, ({ body }) => createGuide(body)],
   ['PATCH', e.platformGuide(':id'), ({ params, body }) => updateGuide(params.id, body)],
   ['PATCH', e.platformGuideVerify(':id'), ({ params, body }) => verifyGuide(params.id, body)],

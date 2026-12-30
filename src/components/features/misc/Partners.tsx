@@ -12,6 +12,7 @@ export function Partners() {
   const { run } = useAction();
   const [kind, setKind] = useState<'vendor' | 'buyer'>('vendor');
   const [shown, setShown] = useState<string[]>([]);
+  const [phones, setPhones] = useState<Record<string, string>>({});
   const list = partners.filter((p) => p.kind === kind);
   return (
     <>
@@ -24,8 +25,8 @@ export function Partners() {
             <p className="text-sm">{p.description}</p>
             <p className="my-2 flex flex-wrap gap-1">{p.species.map((s) => <Badge key={s} tone="accent">{speciesLabel[s]}</Badge>)}</p>
             {shown.includes(p.id)
-              ? <a href={`tel:${p.phone.replace(/\s/g, '')}`} className="inline-flex items-center gap-2 text-lg font-extrabold text-primary"><Phone className="size-4" />{p.phone}</a>
-              : <Button size="sm" onClick={async () => { if (await run(() => operationService.contactPartner(p.id))) setShown([...shown, p.id]); }}><Phone className="size-3.5" />Voir le numéro</Button>}
+              ? <a href={`tel:${(phones[p.id] ?? p.phone).replace(/\s/g, '')}`} className="inline-flex items-center gap-2 text-lg font-extrabold text-primary"><Phone className="size-4" />{phones[p.id] ?? p.phone}</a>
+              : <Button size="sm" onClick={async () => { const r = await run(() => operationService.contactPartner(p.id)); if (r) { if (typeof r === 'object' && 'phone' in r) setPhones({ ...phones, [p.id]: String(r.phone) }); setShown([...shown, p.id]); } }}><Phone className="size-3.5" />Voir le numéro</Button>}
           </Card>
         ))}
       </div>
