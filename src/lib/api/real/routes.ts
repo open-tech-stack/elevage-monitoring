@@ -56,6 +56,9 @@ async function snapshot(farmId: string) {
     loadGuides(farmId).catch(() => []),
   ]);
   const money = await loadMoney(farmId, farm.myRole === 'OWNER', farm.ownerId).catch(() => ({ transactions: [], payslips: [] }));
+  // Les animaux vendus (service finance, quantités seules) réduisent l'effectif vivant du lot.
+  const soldRows = await http<{ batches: Array<{ batchId: string; sold: number }> }>('GET', `/finance/sold-animals?farmId=${farmId}`).then((r) => r.batches ?? []).catch(() => []);
+  const soldEvents = soldRows.filter((r) => r.sold > 0).map((r) => ({ id: `sold-${r.batchId}`, farmId, batchId: r.batchId, type: 'sale' as const, quantity: r.sold, date: today(), time: '00:00', by: farm.ownerId, note: 'Ventes enregistrées' }));
   const role = roleOf(farm.myRole);
   const batches = batchesOf(list<ApiBatch>(batchesRaw));
   batches.forEach((b) => { batchFarm.set(b.id, farmId); batchSpecies.set(b.id, speciesToApi(b.species)); });
@@ -86,7 +89,7 @@ async function snapshot(farmId: string) {
   const species = [...new Set(batches.map((b) => b.species))];
   return {
     farm: farmOf(farm, species), role, batches,
-    events: [...deaths, ...journal], tasks, transactions: money.transactions, stock: stockData.stock, stockMoves: stockData.moves, treatments, incidents, notifications, payslips: money.payslips,
+    events: [...deaths, ...journal, ...soldEvents], tasks, transactions: money.transactions, stock: stockData.stock, stockMoves: stockData.moves, treatments, incidents, notifications, payslips: money.payslips,
     members, templates: staticTemplates, guides, progress: loadProgress(meUser.id), partners: [],
     subscription, aiMode: 'live', plan, locked, lockReason, announcements, aiMessages: messagesOf(farmId, meUser.id), audit: [], seesMargin: owner,
   };
