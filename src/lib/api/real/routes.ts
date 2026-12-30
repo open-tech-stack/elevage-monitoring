@@ -5,7 +5,8 @@ import { http } from './http';
 import { setTokens } from './tokens';
 import { ApiBatch, ApiFarm, ApiMember, ApiUser, batchesOf, defaultSettings, farmOf, membershipOf, roleOf, speciesOf, speciesToApi, staticTemplates } from './mappers';
 import { addBatchEvent, addTreatment, loadDeaths, loadIncidents, loadTreatments, openIncident, updateIncident } from './health';
-import { announce, createOwner, loadPlatform, manageSubscription, rejectPayment, resolveAnnouncement, updatePlan, updateUser, verifyPayment } from './platform';
+import { announce, createGuide, createOwner, updateGuide, verifyGuide, loadPlatform, manageSubscription, rejectPayment, resolveAnnouncement, updatePlan, updateUser, verifyPayment } from './platform';
+import { loadGuides, loadProgress, saveProgress } from './guides';
 import { askAssistant, messagesOf, rateMessage } from './assistant';
 import { addMoney, generatePayslips, loadMoney, reviewMoney, updatePayslip } from './finance';
 import { applyProtocol, createStockItem, loadJournal, loadStock, purchase } from './production';
@@ -39,7 +40,7 @@ const lockReasons: Record<string, string> = {
 };
 
 async function snapshot(farmId: string) {
-  const [meUser, farm, batchesRaw, membersRaw, notifs, anns, tasks, incidents, deaths, treatments, journal, stockData] = await Promise.all([
+  const [meUser, farm, batchesRaw, membersRaw, notifs, anns, tasks, incidents, deaths, treatments, journal, stockData, guides] = await Promise.all([
     http<ApiUser>('GET', '/auth/me'),
     http<ApiFarm>('GET', `/farms/${farmId}`),
     http<unknown>('GET', `/farms/${farmId}/batches`),
@@ -52,6 +53,7 @@ async function snapshot(farmId: string) {
     loadTreatments(farmId),
     loadJournal(farmId).catch(() => []),
     loadStock(farmId).catch(() => ({ stock: [], moves: [] })),
+    loadGuides(farmId).catch(() => []),
   ]);
   const money = await loadMoney(farmId, farm.myRole === 'OWNER', farm.ownerId).catch(() => ({ transactions: [], payslips: [] }));
   const role = roleOf(farm.myRole);
@@ -85,7 +87,7 @@ async function snapshot(farmId: string) {
   return {
     farm: farmOf(farm, species), role, batches,
     events: [...deaths, ...journal], tasks, transactions: money.transactions, stock: stockData.stock, stockMoves: stockData.moves, treatments, incidents, notifications, payslips: money.payslips,
-    members, templates: staticTemplates, guides: [], progress: [], partners: [],
+    members, templates: staticTemplates, guides, progress: loadProgress(meUser.id), partners: [],
     subscription, aiMode: 'live', plan, locked, lockReason, announcements, aiMessages: messagesOf(farmId, meUser.id), audit: [], seesMargin: owner,
   };
 }
@@ -183,7 +185,11 @@ const routes: Route[] = [
   ['PATCH', e.platformUser(':id'), ({ params, body }) => updateUser(params.id, body)],
   ['POST', e.platformAnnouncements, ({ body }) => announce(body)],
   ['PATCH', e.platformAnnouncement(':id'), ({ params, body }) => resolveAnnouncement(params.id, !!body.active)],
+  ['POST', e.platformGuides, ({ body }) => createGuide(body)],
+  ['PATCH', e.platformGuide(':id'), ({ params, body }) => updateGuide(params.id, body)],
+  ['PATCH', e.platformGuideVerify(':id'), ({ params, body }) => verifyGuide(params.id, body)],
   ['PATCH', e.platformFarm(':id'), async () => { throw new ApiError(422, 'Pour bloquer une ferme, suspendez l’abonnement de son propriétaire (page Abonnements).'); }],
+  ['POST', e.progress, async ({ body }) => saveProgress((await http<ApiUser>('GET', '/auth/me')).id, String(body.guideId), body.score === undefined ? undefined : Number(body.score))],
   // Assistant IA
   ['POST', e.assistant(':farmId'), async ({ params, body }) => askAssistant(params.farmId, (await http<ApiUser>('GET', '/auth/me')).id, String(body.text ?? ''))],
   ['PATCH', e.aiRating(':id'), async ({ params, body }) => rateMessage(params.id, body.rating === 'down' ? 'down' : 'up')],

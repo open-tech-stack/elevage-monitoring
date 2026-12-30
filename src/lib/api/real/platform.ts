@@ -1,6 +1,7 @@
 import type { Announcement, Plan, PlanId, FeatureKey, PlatformConfig, Subscription, SubscriptionStatus } from '@/types';
 import { ApiError } from '../errors';
 import { http } from './http';
+import { guideOf } from './guides';
 import { defaultSettings, speciesOf, staticTemplates } from './mappers';
 
 interface Page<T> { items: T[]; meta: { totalPages: number } }
@@ -39,7 +40,7 @@ let planCache: ApiPlan[] = [];
 const dayOf = (iso: string) => iso.slice(0, 10);
 
 export async function loadPlatform() {
-  const [farms, users, subs, plans, anns, daily, audit, payments] = await Promise.all([
+  const [farms, users, subs, plans, anns, daily, audit, payments, guides] = await Promise.all([
     http<ApiFarm[]>('GET', '/farms/platform/all').catch(() => []),
     all<ApiUser>('/users'),
     all<ApiSub>('/subscriptions'),
@@ -48,6 +49,7 @@ export async function loadPlatform() {
     http<{ days: Array<{ day: string; total: number; counts: Record<string, number> }> }>('GET', `/analytics/usage/daily?from=${new Date(Date.now() - 13 * 864e5).toISOString().slice(0, 10)}&to=${new Date().toISOString().slice(0, 10)}`).catch(() => ({ days: [] })),
     all<{ id: string; type: string; actorId: string | null; farmId: string | null; occurredAt: string }>('/analytics/audit').catch(() => []),
     all<ApiPayment>('/payments?status=SUBMITTED').catch(() => []),
+    loadAdminGuides().catch(() => []),
   ]);
   planCache = plans;
   const nameOf = new Map(users.map((u) => [u.id, u.name]));
@@ -79,7 +81,7 @@ export async function loadPlatform() {
   return {
     farms: farmRows,
     users: users.map((u) => ({ id: u.id, name: u.name, phone: u.phone, language: 'fr', active: u.status === 'ACTIVE', isPlatform: u.platformRole !== 'NONE', blockedReason: u.blockedReason ?? undefined, suspicious: u.suspicious, lastLoginAt: u.lastLoginAt ?? undefined, roles: owners.has(u.id) ? ['admin' as const] : [] })),
-    partners: [], templates: staticTemplates, guides: [], plans: planList, config: defaultConfig, automations: [],
+    partners: [], templates: staticTemplates, guides, plans: planList, config: defaultConfig, automations: [],
     announcements: anns.map((a): Announcement => ({ id: a.id, title: a.title, body: a.body, level: a.level.toLowerCase() as Announcement['level'], kind: 'info', audience: 'all', active: a.active, at: dayOf(a.startsAt), by: 'Open Numeric' })),
     outbox: [], audit: audit.slice(0, 80).map((a) => ({ id: a.id, at: a.occurredAt.replace('T', ' ').slice(0, 16), by: a.actorId ? nameOf.get(a.actorId) ?? '—' : 'Système', action: a.type, target: a.farmId ? farms.find((f) => f.id === a.farmId)?.name ?? '' : '' })),
     ratings: [],
@@ -129,3 +131,32 @@ export const resolveAnnouncement = (id: string, active: boolean) => http('PATCH'
 
 export const verifyPayment = (id: string, b: Record<string, any>) => http('POST', `/payments/${id}/verify`, { receivedAmount: Math.round(Number(b.receivedAmount)), receivedReference: String(b.receivedReference ?? '').trim(), receivedFrom: b.receivedFrom ? String(b.receivedFrom) : undefined });
 export const rejectPayment = (id: string, reason: string) => http('POST', `/payments/${id}/reject`, { reason });
+
+// ───────────── Guides (Open Numeric)
+const TOPIC_BY_LABEL: Record<string, string> = { Alimentation: 'FEEDING', Bâtiment: 'HOUSING', Eau: 'WATER', Biosécurité: 'BIOSECURITY', 'Prévention santé': 'HEALTH_PREVENTION', Gestion: 'MANAGEMENT', Finances: 'FINANCE' };
+const bodyOf = (sections: Array<{ title: string; body: string; steps?: string[] }>) =>
+  sections.filter((s) => s.title?.trim()).map((s) => `## ${s.title.trim()}\n${s.body ?? ''}${s.steps?.length ? `\n${s.steps.map((x) => `- ${x}`).join('\n')}` : ''}`).join('\n\n');
+
+export async function loadAdminGuides() {
+  const [pub, draft] = await Promise.all([all<{ id: string }>('/content/guides?published=true'), all<{ id: string }>('/content/guides?published=false')]);
+  const full = await Promise.all([...pub, ...draft].slice(0, 80).map((g) => http<Parameters<typeof guideOf>[0]>('GET', `/content/guides/${g.id}`).catch(() => null)));
+  return full.filter((g): g is NonNullable<typeof g> => !!g).map(guideOf);
+}
+const guideBody = (b: Record<string, any>) => ({
+  title: String(b.title ?? '').trim(), summary: String(b.summary ?? '').trim(), body: bodyOf(b.sections ?? []), topic: TOPIC_BY_LABEL[String(b.category)] ?? 'OTHER',
+  species: b.species === 'catfish' ? 'CATFISH' : b.species === 'broiler' ? 'BROILER' : null,
+  attachments: (b.sources ?? []).filter((s: any) => s?.label?.trim() && /^https?:\/\//.test(s.url ?? '')).map((s: any) => ({ name: String(s.label).trim().slice(0, 80), url: String(s.url) })),
+});
+export const createGuide = (b: Record<string, any>) => http('POST', '/content/guides', { ...guideBody(b), species: guideBody(b).species ?? undefined });
+export async function updateGuide(id: string, b: Record<string, any>) {
+  if (b.published !== undefined && b.title === undefined) return http('POST', `/content/guides/${id}/${b.published ? 'publish' : 'unpublish'}`, {});
+  return http('PATCH', `/content/guides/${id}`, guideBody(b));
+}
+export function verifyGuide(id: string, b: Record<string, any>) {
+  const status = ({ verified: 'VERIFIED', pending: 'PENDING', to_check: 'TO_REVIEW', unverified: 'UNVERIFIED' } as Record<string, string>)[String(b.status)];
+  if (!status) throw new ApiError(422, 'Statut inconnu.');
+  const vet = b.kind === 'veterinarian';
+  return http('PUT', `/content/guides/${id}/verification`, status === 'VERIFIED'
+    ? { status, method: vet ? 'VETERINARIAN' : 'STANDARD', ...(vet ? { name: String(b.name ?? '').trim(), contact: String(b.contact ?? '').trim() } : { reference: String(b.justification ?? '').trim() }) }
+    : { status });
+}
