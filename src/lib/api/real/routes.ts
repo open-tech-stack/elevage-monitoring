@@ -84,8 +84,8 @@ async function snapshot(farmId: string) {
     })),
   ];
   const announcements: Announcement[] = (anns as Array<Record<string, any>>).map((a) => ({
-    id: a.id, title: a.title, body: a.body, level: String(a.level).toLowerCase() as Announcement['level'], kind: 'info', audience: 'all', active: true, at: a.startsAt,
-  } as Announcement));
+    id: a.id, title: a.title, body: a.body, level: String(a.level).toLowerCase() as Announcement['level'], kind: String(a.kind ?? 'INFO').toLowerCase(), audience: String(a.audience ?? 'ALL').toLowerCase(), active: true, at: a.startsAt,
+  } as Announcement)).filter((a) => a.audience === 'all' || a.audience === role);
   const notifications = list<Record<string, any>>(notifs).map((n) => ({
     id: n.id, userId: meUser.id, farmId, title: n.title, body: n.body, at: String(n.createdAt).replace('T', ' ').slice(0, 16), read: !!n.read,
     level: n.kind === 'INCIDENT_HIGH' || n.kind === 'PAYMENT_REJECTED' ? 'urgent' : n.kind === 'SUBSCRIPTION_EXPIRING' || n.kind === 'SUBSCRIPTION_EXPIRED' ? 'warning' : 'info',

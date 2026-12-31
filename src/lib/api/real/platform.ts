@@ -21,7 +21,7 @@ interface ApiPlan { id: string; name: string; priceMonthly: number; limits: Plan
 interface ApiSub { id: string; ownerId: string; plan: ApiPlan | null; status: string; endsAt: string; history?: Array<{ type: string; planId: string | null; note: string | null; at: string }> }
 interface ApiUser { id: string; name: string; phone: string; platformRole: string; status: string; blockedReason: string | null; suspicious: boolean; lastLoginAt: string | null }
 interface ApiFarm { id: string; ownerId: string; name: string; location: string | null; members: Array<{ name: string; role: string; active: boolean }>; batches: Array<{ name: string; species: string; status: string }> }
-interface ApiAnn { id: string; title: string; body: string; level: string; startsAt: string; endsAt: string | null; active: boolean }
+interface ApiAnn { id: string; title: string; body: string; level: string; kind?: string; audience?: string; startsAt: string; endsAt: string | null; active: boolean }
 interface ApiPayment { id: string; ownerId: string; planId: string; months: number; status: string; expectedAmount: number; declaredAmount: number | null; payerNumber: string | null; declaredReference: string | null; createdAt?: string }
 
 const FEATURES: FeatureKey[] = ['assistant', 'finance', 'simulator', 'payroll', 'reports', 'partners', 'exports'];
@@ -89,7 +89,7 @@ export async function loadPlatform() {
     farms: farmRows,
     users: users.map((u) => ({ id: u.id, name: u.name, phone: u.phone, language: 'fr', active: u.status === 'ACTIVE', isPlatform: u.platformRole !== 'NONE', blockedReason: u.blockedReason ?? undefined, suspicious: u.suspicious, lastLoginAt: u.lastLoginAt ?? undefined, roles: owners.has(u.id) ? ['admin' as const] : [] })),
     partners, templates: staticTemplates, guides, plans: planList, config: { ...defaultConfig, status: services.map((x) => ({ id: x.name, name: x.name, state: x.status === 'up' ? 'ok' as const : 'down' as const })) }, automations: [],
-    announcements: anns.map((a): Announcement => ({ id: a.id, title: a.title, body: a.body, level: a.level.toLowerCase() as Announcement['level'], kind: 'info', audience: 'all', active: a.active, at: dayOf(a.startsAt), by: 'Open Numeric' })),
+    announcements: anns.map((a): Announcement => ({ id: a.id, title: a.title, body: a.body, level: a.level.toLowerCase() as Announcement['level'], kind: (a.kind ?? 'INFO').toLowerCase() as Announcement['kind'], audience: (a.audience ?? 'ALL').toLowerCase() as Announcement['audience'], active: a.active, at: dayOf(a.startsAt), by: 'Open Numeric' })),
     outbox: [], audit: audit.slice(0, 80).map((a) => ({ id: a.id, at: a.occurredAt.replace('T', ' ').slice(0, 16), by: a.actorId ? nameOf.get(a.actorId) ?? '—' : 'Système', action: a.type, target: a.farmId ? farms.find((f) => f.id === a.farmId)?.name ?? '' : '' })),
     ratings: [],
     logins: daily.days.map((d) => ({ jour: d.day, connexions: Object.entries(d.counts).filter(([k]) => /login/i.test(k)).reduce((n, [, v]) => n + v, 0), actions: d.total })),
@@ -133,7 +133,7 @@ export async function createOwner(b: Record<string, any>) {
   return { name: r.user.name, phone: r.user.phone, code: r.code };
 }
 
-export const announce = (b: Record<string, any>) => http('POST', '/notifications/admin/announcements', { title: String(b.title ?? ''), body: String(b.body ?? ''), level: String(b.level ?? 'info').toUpperCase() });
+export const announce = (b: Record<string, any>) => http('POST', '/notifications/admin/announcements', { title: String(b.title ?? ''), body: String(b.body ?? ''), level: String(b.level ?? 'info').toUpperCase(), ...(b.kind && { kind: String(b.kind).toUpperCase() }), ...(b.audience && { audience: String(b.audience).toUpperCase() }) });
 export const resolveAnnouncement = (id: string, active: boolean) => http('PATCH', `/notifications/admin/announcements/${id}`, { endsAt: active ? null : new Date().toISOString() });
 
 export const verifyPayment = (id: string, b: Record<string, any>) => http('POST', `/payments/${id}/verify`, { receivedAmount: Math.round(Number(b.receivedAmount)), receivedReference: String(b.receivedReference ?? '').trim(), receivedFrom: b.receivedFrom ? String(b.receivedFrom) : undefined });
