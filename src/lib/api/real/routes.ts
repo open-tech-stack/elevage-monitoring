@@ -24,6 +24,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 interface AuthResponse { accessToken: string; refreshToken: string; user: ApiUser }
 /** Le serveur donne l'abonnement du propriétaire : on le retrouve pour chaque ferme. */
 const batchFarm = new Map<string, string>();
+const memberFarm = new Map<string, { farmId: string; name: string; phone: string }>();
 const batchSpecies = new Map<string, string>();
 const publicUser = (u: ApiUser) => ({ id: u.id, name: u.name, phone: u.phone, language: 'fr', active: u.status === 'ACTIVE', isPlatform: u.platformRole !== 'NONE', blockedReason: u.blockedReason ?? undefined, suspicious: u.suspicious });
 
@@ -72,6 +73,7 @@ async function snapshot(farmId: string) {
   const plan = sub?.subscription?.plan ? planOf(sub.subscription.plan) : fallbackPlan;
   const locked = owner ? (sub?.locked ?? false) || sub?.state === 'NONE' || sub?.state === 'PENDING' : false;
   const lockReason = owner && locked ? lockReasons[sub?.state ?? 'NONE'] ?? lockReasons.NONE : null;
+  list<ApiMember>(membersRaw).forEach((m) => memberFarm.set(m.id, { farmId, name: m.name, phone: m.phone }));
   const members = [
     { id: `m-${farm.id}-owner`, userId: farm.ownerId, farmId, role: 'admin' as const, scopeType: 'farm' as const, scopeRefs: [] as string[], active: true,
       user: { id: farm.ownerId, name: owner ? meUser.name : 'Propriétaire', phone: owner ? meUser.phone : '', language: 'fr', active: true } },
@@ -105,6 +107,25 @@ async function createBatch(farmId: string, b: Record<string, any>, { protocol = 
   batchFarm.set(created.id, farmId); batchSpecies.set(created.id, created.species);
   if (protocol) await applyProtocol(farmId, created.id, created.species);
   return batchesOf([created])[0];
+}
+const memberRef = (id: string) => { const m = memberFarm.get(id); if (!m) throw new ApiError(404, 'Membre introuvable'); return m; };
+async function updateMember(id: string, b: Record<string, any>) {
+  const { farmId } = memberRef(id);
+  const refs = Array.isArray(b.scopeRefs) ? (b.scopeRefs as string[]) : [];
+  await http('PATCH', `/farms/${farmId}/members/${id}`, {
+    ...(b.role && { role: b.role === 'supervisor' ? 'SUPERVISOR' : 'AGENT' }),
+    ...(b.scopeType === 'farm' && { scopeSpecies: [], scopeBatchIds: [] }),
+    ...(b.scopeType === 'species' && { scopeSpecies: refs.map(speciesToApi), scopeBatchIds: [] }),
+    ...(b.scopeType === 'batch' && { scopeSpecies: [], scopeBatchIds: refs }),
+    ...(b.active !== undefined && { active: !!b.active }),
+    ...(b.salary !== undefined && { remuneration: { amount: Math.round(Number(b.salary)), period: 'MONTHLY' } }),
+  });
+  return { ok: true };
+}
+async function memberCode(id: string) {
+  const m = memberRef(id);
+  const r = await http<{ accessCode: string }>('POST', `/farms/${m.farmId}/members/${id}/reset-code`);
+  return { name: m.name, phone: m.phone, code: r.accessCode };
 }
 async function addMember(farmId: string, m: Record<string, any>) {
   const r = await http<{ member: ApiMember; accessCode: string | null }>('POST', `/farms/${farmId}/members`, {
@@ -193,6 +214,8 @@ const routes: Route[] = [
   ['PATCH', e.platformUser(':id'), ({ params, body }) => updateUser(params.id, body)],
   ['POST', e.platformAnnouncements, ({ body }) => announce(body)],
   ['PATCH', e.platformAnnouncement(':id'), ({ params, body }) => resolveAnnouncement(params.id, !!body.active)],
+  ['PATCH', e.member(':id'), ({ params, body }) => updateMember(params.id, body)],
+  ['POST', e.memberCode(':id'), ({ params }) => memberCode(params.id)],
   ['POST', e.partnerContact(':id'), ({ params }) => contactPartner(params.id)],
   ['POST', e.platformPartners, ({ body }) => addPartner(body)],
   ['PATCH', e.platformPartner(':id'), ({ params, body }) => updatePartner(params.id, body)],
