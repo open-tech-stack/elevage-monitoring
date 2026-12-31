@@ -6,6 +6,7 @@ import { setTokens } from './tokens';
 import { ApiBatch, ApiFarm, ApiMember, ApiUser, batchesOf, defaultSettings, farmOf, membershipOf, roleOf, speciesOf, speciesToApi, staticTemplates } from './mappers';
 import { addBatchEvent, addTreatment, loadDeaths, loadIncidents, loadTreatments, openIncident, updateIncident } from './health';
 import { announce, createGuide, createOwner, updateGuide, verifyGuide, loadPlatform, manageSubscription, rejectPayment, resolveAnnouncement, updatePlan, updateUser, verifyPayment } from './platform';
+import { loadFarmAudit } from './audit';
 import { addPartner, contactPartner, loadPartners, updatePartner } from './partners';
 import { loadGuides, loadProgress, saveProgress } from './guides';
 import { askAssistant, messagesOf, rateMessage } from './assistant';
@@ -58,6 +59,7 @@ async function snapshot(farmId: string) {
     loadPartners().catch(() => []),
   ]);
   const progress = await loadProgress(meUser.id);
+  const audit = farm.myRole === 'OWNER' ? await loadFarmAudit(farmId).catch(() => []) : [];
   const money = await loadMoney(farmId, farm.myRole === 'OWNER', farm.ownerId).catch(() => ({ transactions: [], payslips: [] }));
   // Les animaux vendus (service finance, quantités seules) réduisent l'effectif vivant du lot.
   const soldRows = await http<{ batches: Array<{ batchId: string; sold: number }> }>('GET', `/finance/sold-animals?farmId=${farmId}`).then((r) => r.batches ?? []).catch(() => []);
@@ -94,7 +96,7 @@ async function snapshot(farmId: string) {
     farm: farmOf(farm, species), role, batches,
     events: [...deaths, ...journal, ...soldEvents], tasks, transactions: money.transactions, stock: stockData.stock, stockMoves: stockData.moves, treatments, incidents, notifications, payslips: money.payslips,
     members, templates: staticTemplates, guides, progress, partners: partners.filter((p) => p.visible),
-    subscription, aiMode: 'live', plan, locked, lockReason, announcements, aiMessages: messagesOf(farmId, meUser.id), audit: [], seesMargin: owner,
+    subscription, aiMode: 'live', plan, locked, lockReason, announcements, aiMessages: messagesOf(farmId, meUser.id), audit, seesMargin: owner,
   };
 }
 
