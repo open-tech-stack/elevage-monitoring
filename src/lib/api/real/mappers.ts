@@ -3,7 +3,7 @@ import type { Batch, Farm, Membership, Role, SpeciesCode, SpeciesTemplate } from
 
 /** Formes renvoyées par le serveur (seulement ce que le frontend lit). */
 export interface ApiUser { id: string; name: string; phone: string; platformRole: string; status: string; blockedReason: string | null; suspicious: boolean; lastLoginAt?: string | null }
-export interface ApiFarm { id: string; ownerId: string; name: string; location: string | null; notes: string | null; myRole: string; createdAt: string }
+export interface ApiFarm { id: string; ownerId: string; name: string; location: string | null; notes: string | null; myRole: string; suspended?: boolean; suspendedReason?: string | null; createdAt: string }
 export interface ApiBatch { id: string; farmId: string; species: string; name: string; initialCount: number; startedOn: string; status: string; closedOn: string | null; ageDays: number; notes: string | null }
 export interface ApiMember { id: string; farmId: string; userId: string; name: string; phone: string; role: string; scopeSpecies: string[]; scopeBatchIds: string[]; active: boolean; remuneration?: { amount: number; period: string } }
 

@@ -20,7 +20,7 @@ async function all<T>(path: string): Promise<T[]> {
 interface ApiPlan { id: string; name: string; priceMonthly: number; limits: Plan['limits']; features: string[]; active: boolean; sortOrder: number }
 interface ApiSub { id: string; ownerId: string; plan: ApiPlan | null; status: string; endsAt: string; history?: Array<{ type: string; planId: string | null; note: string | null; at: string }> }
 interface ApiUser { id: string; name: string; phone: string; platformRole: string; status: string; blockedReason: string | null; suspicious: boolean; lastLoginAt: string | null }
-interface ApiFarm { id: string; ownerId: string; name: string; location: string | null; members: Array<{ name: string; role: string; active: boolean }>; batches: Array<{ name: string; species: string; status: string }> }
+interface ApiFarm { id: string; ownerId: string; name: string; location: string | null; suspended?: boolean; members: Array<{ name: string; role: string; active: boolean }>; batches: Array<{ name: string; species: string; status: string }> }
 interface ApiAnn { id: string; title: string; body: string; level: string; kind?: string; audience?: string; startsAt: string; endsAt: string | null; active: boolean }
 interface ApiPayment { id: string; ownerId: string; planId: string; months: number; status: string; expectedAmount: number; declaredAmount: number | null; payerNumber: string | null; declaredReference: string | null; createdAt?: string }
 
@@ -76,7 +76,7 @@ export async function loadPlatform() {
       history: (s?.history ?? []).map((h) => ({ at: dayOf(h.at), by: 'Open Numeric', action: `${ACTION[h.type] ?? h.type}${h.planId ? ` (${h.planId})` : ''}` })),
     };
     return {
-      id: f.id, name: f.name, region: f.location ?? '', species: [...new Set(f.batches.map((b) => speciesOf(b.species)))], status: 'active' as 'active' | 'suspended', subscription, plan,
+      id: f.id, name: f.name, region: f.location ?? '', species: [...new Set(f.batches.map((b) => speciesOf(b.species)))], status: (f.suspended ? 'suspended' : 'active') as 'active' | 'suspended', subscription, plan,
       locked: status !== 'active', owner: nameOf.get(f.ownerId) ?? '—',
       members: f.members.filter((m) => m.active).map((m) => ({ name: m.name, role: (m.role === 'SUPERVISOR' ? 'supervisor' : 'agent') as 'supervisor' | 'agent' })),
       batches: f.batches.map((b) => ({ code: b.name, species: speciesOf(b.species), status: b.status === 'ACTIVE' ? 'active' : 'closed' })),

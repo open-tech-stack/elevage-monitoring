@@ -42,7 +42,27 @@ const lockReasons: Record<string, string> = {
   PENDING: 'Paiement en attente de vérification par Open Numeric : consultation seulement.',
 };
 
+/** Ferme suspendue par Open Numeric : le serveur répond 423 à tout, on montre seulement la ferme et le motif. */
+async function suspendedSnapshot(farmId: string, reason: string) {
+  const [meUser, mine] = await Promise.all([http<ApiUser>('GET', '/auth/me'), http<ApiFarm[]>('GET', '/farms')]);
+  const farm = mine.find((f) => f.id === farmId);
+  if (!farm) throw new ApiError(404, 'Ferme introuvable');
+  const role = roleOf(farm.myRole);
+  return {
+    farm: farmOf(farm, []), role, batches: [], events: [], tasks: [], transactions: [], stock: [], stockMoves: [], treatments: [], incidents: [], notifications: [], payslips: [],
+    members: [{ id: `m-${farm.id}-owner`, userId: farm.ownerId, farmId, role: 'admin' as const, scopeType: 'farm' as const, scopeRefs: [] as string[], active: true, user: { id: meUser.id, name: meUser.name, phone: meUser.phone, language: 'fr', active: true } }],
+    templates: staticTemplates, guides: [], progress: [], partners: [], subscription: null, aiMode: 'live' as const, plan: fallbackPlan, locked: true, lockReason: reason, announcements: [], aiMessages: [], audit: [], seesMargin: false,
+  };
+}
+
 async function snapshot(farmId: string) {
+  try { return await liveSnapshot(farmId); } catch (err) {
+    if (err instanceof ApiError && err.status === 423) return suspendedSnapshot(farmId, err.message);
+    throw err;
+  }
+}
+
+async function liveSnapshot(farmId: string) {
   const [meUser, farm, batchesRaw, membersRaw, notifs, anns, tasks, incidents, deaths, treatments, journal, stockData, guides, partners] = await Promise.all([
     http<ApiUser>('GET', '/auth/me'),
     http<ApiFarm>('GET', `/farms/${farmId}`),
@@ -222,7 +242,11 @@ const routes: Route[] = [
   ['POST', e.platformGuides, ({ body }) => createGuide(body)],
   ['PATCH', e.platformGuide(':id'), ({ params, body }) => updateGuide(params.id, body)],
   ['PATCH', e.platformGuideVerify(':id'), ({ params, body }) => verifyGuide(params.id, body)],
-  ['PATCH', e.platformFarm(':id'), async () => { throw new ApiError(422, 'Pour bloquer une ferme, suspendez l’abonnement de son propriétaire (page Abonnements).'); }],
+  ['PATCH', e.platformFarm(':id'), async ({ params, body }) => {
+    if (body.status === 'suspended') await http('POST', `/farms/platform/${params.id}/suspend`, { reason: String(body.reason ?? '') });
+    else await http('POST', `/farms/platform/${params.id}/resume`);
+    return { ok: true };
+  }],
   ['POST', e.progress, async ({ body }) => saveProgress('', String(body.guideId), body.score === undefined ? undefined : Number(body.score))],
   // Assistant IA
   ['POST', e.assistant(':farmId'), async ({ params, body }) => askAssistant(params.farmId, (await http<ApiUser>('GET', '/auth/me')).id, String(body.text ?? ''))],
