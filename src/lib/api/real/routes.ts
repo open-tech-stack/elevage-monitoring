@@ -57,6 +57,7 @@ async function snapshot(farmId: string) {
     loadGuides(farmId).catch(() => []),
     loadPartners().catch(() => []),
   ]);
+  const progress = await loadProgress(meUser.id);
   const money = await loadMoney(farmId, farm.myRole === 'OWNER', farm.ownerId).catch(() => ({ transactions: [], payslips: [] }));
   // Les animaux vendus (service finance, quantités seules) réduisent l'effectif vivant du lot.
   const soldRows = await http<{ batches: Array<{ batchId: string; sold: number }> }>('GET', `/finance/sold-animals?farmId=${farmId}`).then((r) => r.batches ?? []).catch(() => []);
@@ -92,7 +93,7 @@ async function snapshot(farmId: string) {
   return {
     farm: farmOf(farm, species), role, batches,
     events: [...deaths, ...journal, ...soldEvents], tasks, transactions: money.transactions, stock: stockData.stock, stockMoves: stockData.moves, treatments, incidents, notifications, payslips: money.payslips,
-    members, templates: staticTemplates, guides, progress: loadProgress(meUser.id), partners: partners.filter((p) => p.visible),
+    members, templates: staticTemplates, guides, progress, partners: partners.filter((p) => p.visible),
     subscription, aiMode: 'live', plan, locked, lockReason, announcements, aiMessages: messagesOf(farmId, meUser.id), audit: [], seesMargin: owner,
   };
 }
@@ -197,7 +198,7 @@ const routes: Route[] = [
   ['PATCH', e.platformGuide(':id'), ({ params, body }) => updateGuide(params.id, body)],
   ['PATCH', e.platformGuideVerify(':id'), ({ params, body }) => verifyGuide(params.id, body)],
   ['PATCH', e.platformFarm(':id'), async () => { throw new ApiError(422, 'Pour bloquer une ferme, suspendez l’abonnement de son propriétaire (page Abonnements).'); }],
-  ['POST', e.progress, async ({ body }) => saveProgress((await http<ApiUser>('GET', '/auth/me')).id, String(body.guideId), body.score === undefined ? undefined : Number(body.score))],
+  ['POST', e.progress, async ({ body }) => saveProgress('', String(body.guideId), body.score === undefined ? undefined : Number(body.score))],
   // Assistant IA
   ['POST', e.assistant(':farmId'), async ({ params, body }) => askAssistant(params.farmId, (await http<ApiUser>('GET', '/auth/me')).id, String(body.text ?? ''))],
   ['PATCH', e.aiRating(':id'), async ({ params, body }) => rateMessage(params.id, body.rating === 'down' ? 'down' : 'up')],

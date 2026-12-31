@@ -40,14 +40,10 @@ export async function loadGuides(farmId: string): Promise<Guide[]> {
   return full.map(guideOf);
 }
 
-// Progression : le serveur n'en garde pas encore, elle reste dans ce navigateur.
-const KEY = 'elevage.progress';
-const read = (): CourseProgress[] => { try { return JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { return []; } };
-export const loadProgress = (userId: string): CourseProgress[] => (typeof localStorage === 'undefined' ? [] : read().filter((p) => p.userId === userId));
-export function saveProgress(userId: string, guideId: string, score?: number) {
-  const all = read();
-  const prev = all.find((p) => p.userId === userId && p.guideId === guideId);
-  if (prev) { prev.read = true; if (score !== undefined) prev.score = Math.max(prev.score ?? 0, score); } else all.push({ userId, guideId, read: true, score: score ?? null });
-  try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* stockage indisponible : la progression ne sera pas gardée */ }
+// Progression : gardée côté serveur (guide lu, meilleur score de quiz), donc la même sur tous les appareils.
+export const loadProgress = async (userId: string): Promise<CourseProgress[]> =>
+  (await http<Array<{ guideId: string; score: number | null }>>('GET', '/content/progress').catch(() => [])).map((p) => ({ userId, guideId: p.guideId, read: true, score: p.score }));
+export async function saveProgress(_userId: string, guideId: string, score?: number) {
+  await http('POST', '/content/progress', { guideId, ...(score !== undefined && { score: Math.round(score) }) });
   return { ok: true };
 }
