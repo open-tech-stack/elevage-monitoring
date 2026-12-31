@@ -41,7 +41,7 @@ let planCache: ApiPlan[] = [];
 const dayOf = (iso: string) => iso.slice(0, 10);
 
 export async function loadPlatform() {
-  const [farms, users, subs, plans, anns, daily, audit, payments, guides, taskStats, healthStats, stockStats, partners] = await Promise.all([
+  const [farms, users, subs, plans, anns, daily, audit, payments, guides, taskStats, healthStats, stockStats, partners, services] = await Promise.all([
     http<ApiFarm[]>('GET', '/farms/platform/all').catch(() => []),
     all<ApiUser>('/users'),
     all<ApiSub>('/subscriptions'),
@@ -55,6 +55,7 @@ export async function loadPlatform() {
     http<Array<{ farmId: string; openIncidents: number }>>('GET', '/health/platform/farm-stats').catch(() => []),
     http<Array<{ farmId: string; lowStock: number }>>('GET', '/production/platform/farm-stats').catch(() => []),
     loadAdminPartners().catch(() => []),
+    http<{ services: Array<{ name: string; status: string }> }>('GET', '/gateway/services').then((r) => r.services).catch(() => []),
   ]);
   const taskOf = new Map(taskStats.map((t) => [t.farmId, t])); const incOf = new Map(healthStats.map((t) => [t.farmId, t.openIncidents])); const lowOf = new Map(stockStats.map((t) => [t.farmId, t.lowStock]));
   planCache = plans;
@@ -87,7 +88,7 @@ export async function loadPlatform() {
   return {
     farms: farmRows,
     users: users.map((u) => ({ id: u.id, name: u.name, phone: u.phone, language: 'fr', active: u.status === 'ACTIVE', isPlatform: u.platformRole !== 'NONE', blockedReason: u.blockedReason ?? undefined, suspicious: u.suspicious, lastLoginAt: u.lastLoginAt ?? undefined, roles: owners.has(u.id) ? ['admin' as const] : [] })),
-    partners, templates: staticTemplates, guides, plans: planList, config: defaultConfig, automations: [],
+    partners, templates: staticTemplates, guides, plans: planList, config: { ...defaultConfig, status: services.map((x) => ({ id: x.name, name: x.name, state: x.status === 'up' ? 'ok' as const : 'down' as const })) }, automations: [],
     announcements: anns.map((a): Announcement => ({ id: a.id, title: a.title, body: a.body, level: a.level.toLowerCase() as Announcement['level'], kind: 'info', audience: 'all', active: a.active, at: dayOf(a.startsAt), by: 'Open Numeric' })),
     outbox: [], audit: audit.slice(0, 80).map((a) => ({ id: a.id, at: a.occurredAt.replace('T', ' ').slice(0, 16), by: a.actorId ? nameOf.get(a.actorId) ?? '—' : 'Système', action: a.type, target: a.farmId ? farms.find((f) => f.id === a.farmId)?.name ?? '' : '' })),
     ratings: [],
