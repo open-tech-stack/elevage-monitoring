@@ -100,7 +100,7 @@ export interface PlatformConfig {
 }
 export interface Automation { id: string; name: string; description: string; trigger: string; action: string; enabled: boolean; lastRun: string | null; lastResult: string }
 export interface Announcement { id: string; title: string; body: string; level: 'info' | 'warning' | 'critical'; kind: 'info' | 'maintenance' | 'incident' | 'server' | 'fire'; audience: 'all' | 'admin' | 'supervisor' | 'agent'; active: boolean; at: string; by: string; resolvedAt?: string }
-export interface OutboxMessage { id: string; at: string; channel: 'sms' | 'whatsapp' | 'inapp'; to: string; userId?: string; text: string; status: 'simulated' | 'queued' | 'sent'; kind: string }
+export interface OutboxMessage { id: string; at: string; channel: 'sms' | 'whatsapp' | 'inapp'; to: string; userId?: string; text: string; status: 'simulated' | 'queued' | 'sent' | 'failed' | 'skipped'; kind: string }
 export interface Activity { id: string; at: string; userId: string; farmId: string | null; type: 'login' | 'task' | 'event' | 'ai' }
 export interface PlatformAudit { id: string; at: string; by: string; action: string; target: string }
 export interface AiMessage { id: string; userId: string; farmId: string; role: 'user' | 'assistant'; text: string; at: string; sources?: string[]; rating?: 'up' | 'down' }

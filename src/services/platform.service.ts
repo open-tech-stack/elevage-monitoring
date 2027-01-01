@@ -3,7 +3,7 @@ import { endpoints } from '@/lib/api/endpoints';
 import type { PlatformSnapshot as MockSnapshot } from '@/lib/api/mock/routes/platform';
 import type { PlatformConfig } from '@/types';
 
-export type PlatformSnapshot = MockSnapshot & { payments?: Array<{ id: string; owner: string; planId: string; months: number; expected: number; declared: number | null; from: string | null; reference: string | null }> };
+export type PlatformSnapshot = MockSnapshot & { ratingStats?: { up: number; down: number; total: number } | null; payments?: Array<{ id: string; owner: string; planId: string; months: number; expected: number; declared: number | null; from: string | null; reference: string | null }> };
 type Input = Record<string, unknown>;
 export const platformService = {
   overview: () => request<PlatformSnapshot>('GET', endpoints.platform),

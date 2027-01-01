@@ -41,7 +41,7 @@ export function AiAdmin() {
         <AiForm key={JSON.stringify(d.config.ai)} config={d.config.ai} />
         <div className="space-y-4">
           <Card title="Quota du mois par ferme"><ul className="space-y-3 text-sm">{d.farms.map((f) => <li key={f.id}><div className="mb-1 flex justify-between"><span>{f.name} · {f.plan.name}</span><b className="tabular-nums">{f.aiUsed}/{f.aiQuota}</b></div><Progress value={(f.aiUsed / f.aiQuota) * 100} tone="accent" /></li>)}</ul></Card>
-          <Card title="Avis sur les réponses">{d.ratings.length ? <ul className="space-y-2">{d.ratings.map((r) => <li key={r.id} className="flex gap-2 rounded-xl bg-surface-2 p-3 text-sm">{r.rating === 'up' ? <ThumbsUp className="size-4 shrink-0 text-primary" /> : <ThumbsDown className="size-4 shrink-0 text-danger" />}{r.text}</li>)}</ul> : <Empty title="Pas encore d’avis" />}</Card>
+          <Card title="Avis sur les réponses">{d.ratingStats ? <p className="flex items-center gap-4 text-sm"><span className="flex items-center gap-1"><ThumbsUp className="size-4 text-primary" /><b className="tabular-nums">{d.ratingStats.up}</b> utiles</span><span className="flex items-center gap-1"><ThumbsDown className="size-4 text-danger" /><b className="tabular-nums">{d.ratingStats.down}</b> pas utiles</span><span className="text-muted">sur {d.ratingStats.total} échanges · le contenu reste privé</span></p> : d.ratings.length ? <ul className="space-y-2">{d.ratings.map((r) => <li key={r.id} className="flex gap-2 rounded-xl bg-surface-2 p-3 text-sm">{r.rating === 'up' ? <ThumbsUp className="size-4 shrink-0 text-primary" /> : <ThumbsDown className="size-4 shrink-0 text-danger" />}{r.text}</li>)}</ul> : <Empty title="Pas encore d’avis" />}</Card>
         </div>
       </div>
     </>
@@ -75,7 +75,7 @@ export function Messages() {
       <PageHeader title="Messages et SMS" subtitle="Les codes d’accès sont masqués dans cette boîte d’envoi." />
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_1.3fr]">
         <SmsForm key={JSON.stringify(d.config.sms)} config={d.config.sms} />
-        <Card title="Boîte d’envoi"><Table head={['Date', 'Destinataire', 'Type', 'Message', 'État']} rows={d.outbox.map((m) => [m.at, m.to, m.kind, <span key="t" className="text-xs">{m.text}</span>, <Badge key="s" tone={m.status === 'simulated' ? 'warn' : m.status === 'queued' ? 'info' : 'primary'}>{m.status === 'simulated' ? 'Simulé' : m.status === 'queued' ? 'En file' : 'Envoyé'}</Badge>])} empty="Aucun message pour le moment." /></Card>
+        <Card title="Boîte d’envoi"><Table head={['Date', 'Destinataire', 'Type', 'Message', 'État']} rows={d.outbox.map((m) => [m.at, m.to, m.kind, <span key="t" className="text-xs">{m.text}</span>, <Badge key="s" tone={m.status === 'simulated' ? 'warn' : m.status === 'queued' ? 'info' : m.status === 'failed' ? 'danger' : m.status === 'skipped' ? 'neutral' : 'primary'}>{({ simulated: 'Simulé', queued: 'En file', failed: 'Échec', skipped: 'Ignoré', sent: 'Envoyé' } as const)[m.status]}</Badge>])} empty="Aucun message pour le moment." /></Card>
       </div>
     </>
   )}</Loaded>;

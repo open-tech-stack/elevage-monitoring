@@ -1,4 +1,4 @@
-import type { Announcement, Plan, PlanId, FeatureKey, PlatformConfig, Subscription, SubscriptionStatus } from '@/types';
+import type { Announcement, OutboxMessage, Plan, PlanId, FeatureKey, PlatformConfig, Subscription, SubscriptionStatus } from '@/types';
 import { ApiError } from '../errors';
 import { loadAdminPartners } from './partners';
 import { http } from './http';
@@ -41,7 +41,7 @@ let planCache: ApiPlan[] = [];
 const dayOf = (iso: string) => iso.slice(0, 10);
 
 export async function loadPlatform() {
-  const [farms, users, subs, plans, anns, daily, audit, payments, guides, taskStats, healthStats, stockStats, partners, services] = await Promise.all([
+  const [farms, users, subs, plans, anns, daily, audit, payments, guides, taskStats, healthStats, stockStats, partners, services, sms, ratingStats] = await Promise.all([
     http<ApiFarm[]>('GET', '/farms/platform/all').catch(() => []),
     all<ApiUser>('/users'),
     all<ApiSub>('/subscriptions'),
@@ -56,6 +56,8 @@ export async function loadPlatform() {
     http<Array<{ farmId: string; lowStock: number }>>('GET', '/production/platform/farm-stats').catch(() => []),
     loadAdminPartners().catch(() => []),
     http<{ services: Array<{ name: string; status: string }> }>('GET', '/gateway/services').then((r) => r.services).catch(() => []),
+    all<{ id: string; userId: string; phone: string | null; kind: string; status: string; error: string | null; createdAt: string; text: string; provider: string }>('/notifications/admin/sms').catch(() => []),
+    http<{ up: number; down: number; total: number }>('GET', '/ai/platform/ratings').catch(() => null),
   ]);
   const taskOf = new Map(taskStats.map((t) => [t.farmId, t])); const incOf = new Map(healthStats.map((t) => [t.farmId, t.openIncidents])); const lowOf = new Map(stockStats.map((t) => [t.farmId, t.lowStock]));
   planCache = plans;
@@ -90,8 +92,9 @@ export async function loadPlatform() {
     users: users.map((u) => ({ id: u.id, name: u.name, phone: u.phone, language: 'fr', active: u.status === 'ACTIVE', isPlatform: u.platformRole !== 'NONE', blockedReason: u.blockedReason ?? undefined, suspicious: u.suspicious, lastLoginAt: u.lastLoginAt ?? undefined, roles: owners.has(u.id) ? ['admin' as const] : [] })),
     partners, templates: await templatesWithStatus(), guides, plans: planList, config: { ...defaultConfig, status: services.map((x) => ({ id: x.name, name: x.name, state: x.status === 'up' ? 'ok' as const : 'down' as const })) }, automations: [],
     announcements: anns.map((a): Announcement => ({ id: a.id, title: a.title, body: a.body, level: a.level.toLowerCase() as Announcement['level'], kind: (a.kind ?? 'INFO').toLowerCase() as Announcement['kind'], audience: (a.audience ?? 'ALL').toLowerCase() as Announcement['audience'], active: a.active, at: dayOf(a.startsAt), by: 'Open Numeric' })),
-    outbox: [], audit: audit.slice(0, 80).map((a) => ({ id: a.id, at: a.occurredAt.replace('T', ' ').slice(0, 16), by: a.actorId ? nameOf.get(a.actorId) ?? '—' : 'Système', action: a.type, target: a.farmId ? farms.find((f) => f.id === a.farmId)?.name ?? '' : '' })),
-    ratings: [],
+    outbox: sms.slice(0, 100).map((m): OutboxMessage => ({ id: m.id, at: m.createdAt.replace('T', ' ').slice(0, 16), channel: 'sms', to: m.phone ?? '—', userId: m.userId, kind: m.kind, text: m.error ? `${m.text} (${m.error})` : m.text,
+      status: m.status === 'FAILED' ? 'failed' : m.status === 'SKIPPED' ? 'skipped' : m.provider === 'simulated' ? 'simulated' : 'sent' })), audit: audit.slice(0, 80).map((a) => ({ id: a.id, at: a.occurredAt.replace('T', ' ').slice(0, 16), by: a.actorId ? nameOf.get(a.actorId) ?? '—' : 'Système', action: a.type, target: a.farmId ? farms.find((f) => f.id === a.farmId)?.name ?? '' : '' })),
+    ratings: [], ratingStats,
     logins: daily.days.map((d) => ({ jour: d.day, connexions: Object.entries(d.counts).filter(([k]) => /login/i.test(k)).reduce((n, [, v]) => n + v, 0), actions: d.total })),
     payments: pending,
   };
