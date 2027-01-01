@@ -9,7 +9,7 @@ import { announce, createGuide, createOwner, updateGuide, verifyGuide, loadPlatf
 import { loadFarmAudit } from './audit';
 import { addPartner, contactPartner, loadPartners, updatePartner } from './partners';
 import { loadGuides, loadProgress, saveProgress } from './guides';
-import { askAssistant, messagesOf, rateMessage } from './assistant';
+import { askAssistant, loadMessages, rateMessage } from './assistant';
 import { addMoney, generatePayslips, loadMoney, reviewMoney, updatePayslip } from './finance';
 import { applyProtocol, createStockItem, loadJournal, loadStock, purchase } from './production';
 import { createTasks, loadTasks, postponeTask, removeTask, reviewTask, submitTask, updateTask } from './tasks';
@@ -118,7 +118,7 @@ async function liveSnapshot(farmId: string) {
     farm: farmOf(farm, species), role, batches,
     events: [...deaths, ...journal, ...soldEvents], tasks, transactions: money.transactions, stock: stockData.stock, stockMoves: stockData.moves, treatments, incidents, notifications, payslips: money.payslips,
     members, templates: staticTemplates, guides, progress, partners: partners.filter((p) => p.visible),
-    subscription, aiMode: 'live', plan, locked, lockReason, announcements, aiMessages: messagesOf(farmId, meUser.id), audit, seesMargin: owner,
+    subscription, aiMode: 'live', plan, locked, lockReason, announcements, aiMessages: await loadMessages(farmId, meUser.id), audit, seesMargin: owner,
   };
 }
 
