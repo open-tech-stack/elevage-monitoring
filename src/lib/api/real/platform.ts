@@ -72,7 +72,8 @@ export async function loadPlatform() {
     const s = subByOwner.get(f.ownerId);
     ownerOfSub.set(s?.id ?? f.ownerId, f.ownerId);
     const plan = s?.plan ? planOf(s.plan) : fallback;
-    const status = s ? STATUS[s.status] ?? 'active' : 'active';
+    // Une échéance dépassée vaut « expiré » même si le serveur n'a pas encore basculé l'état.
+    const status = s ? (s.status === 'ACTIVE' && s.endsAt && new Date(s.endsAt) < new Date() ? 'expired' : STATUS[s.status] ?? 'active') : 'active';
     const subscription: Subscription = {
       id: s?.id ?? f.ownerId, farmId: f.id, plan: plan.id, status, until: s ? dayOf(s.endsAt) : null, reference: '—',
       history: (s?.history ?? []).map((h) => ({ at: dayOf(h.at), by: 'Open Numeric', action: `${ACTION[h.type] ?? h.type}${h.planId ? ` (${h.planId})` : ''}` })),

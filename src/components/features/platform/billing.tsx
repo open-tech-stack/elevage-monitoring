@@ -28,8 +28,9 @@ export function Subscriptions() {
           s.until ? <Badge key="u" tone={s.until < new Date().toISOString().slice(0, 10) ? 'danger' : expiring(s.until) ? 'warn' : 'neutral'}>{fmtDate(s.until, { day: '2-digit', month: 'short', year: 'numeric' })}</Badge> : '—', s.reference,
           <span key="a" className="flex flex-wrap justify-end gap-1">
             <Button size="sm" onClick={() => open(s.plan === 'discovery' ? 'activate' : 'change')}>{s.plan === 'discovery' ? 'Activer' : 'Changer'}</Button>
-            {s.plan !== 'discovery' && <Button size="sm" variant="secondary" onClick={() => open('extend')}>Prolonger</Button>}
-            {s.status === 'active' ? <Button size="sm" variant="secondary" onClick={() => open('suspend')}>Suspendre</Button> : <Button size="sm" variant="secondary" onClick={() => open('resume')}>Reprendre</Button>}
+            {s.plan !== 'discovery' && s.status !== 'terminated' && <Button size="sm" variant={s.status === 'expired' ? 'primary' : 'secondary'} onClick={() => open('extend')}>{s.status === 'expired' ? 'Réactiver (prolonger)' : 'Prolonger'}</Button>}
+            {s.status === 'active' && <Button size="sm" variant="secondary" onClick={() => open('suspend')}>Suspendre</Button>}
+            {s.status === 'suspended' && <Button size="sm" variant="secondary" onClick={() => open('resume')}>Reprendre</Button>}
             {s.status !== 'terminated' && <Button size="sm" variant="danger" onClick={() => open('terminate')}>Résilier</Button>}
           </span>];
       })} /></Card>
