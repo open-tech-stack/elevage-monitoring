@@ -3,7 +3,7 @@ import { ApiError } from '../errors';
 import { loadAdminPartners } from './partners';
 import { http } from './http';
 import { guideOf } from './guides';
-import { defaultSettings, speciesOf, staticTemplates } from './mappers';
+import { defaultSettings, speciesOf, templatesWithStatus } from './mappers';
 
 interface Page<T> { items: T[]; meta: { totalPages: number } }
 async function all<T>(path: string): Promise<T[]> {
@@ -88,7 +88,7 @@ export async function loadPlatform() {
   return {
     farms: farmRows,
     users: users.map((u) => ({ id: u.id, name: u.name, phone: u.phone, language: 'fr', active: u.status === 'ACTIVE', isPlatform: u.platformRole !== 'NONE', blockedReason: u.blockedReason ?? undefined, suspicious: u.suspicious, lastLoginAt: u.lastLoginAt ?? undefined, roles: owners.has(u.id) ? ['admin' as const] : [] })),
-    partners, templates: staticTemplates, guides, plans: planList, config: { ...defaultConfig, status: services.map((x) => ({ id: x.name, name: x.name, state: x.status === 'up' ? 'ok' as const : 'down' as const })) }, automations: [],
+    partners, templates: await templatesWithStatus(), guides, plans: planList, config: { ...defaultConfig, status: services.map((x) => ({ id: x.name, name: x.name, state: x.status === 'up' ? 'ok' as const : 'down' as const })) }, automations: [],
     announcements: anns.map((a): Announcement => ({ id: a.id, title: a.title, body: a.body, level: a.level.toLowerCase() as Announcement['level'], kind: (a.kind ?? 'INFO').toLowerCase() as Announcement['kind'], audience: (a.audience ?? 'ALL').toLowerCase() as Announcement['audience'], active: a.active, at: dayOf(a.startsAt), by: 'Open Numeric' })),
     outbox: [], audit: audit.slice(0, 80).map((a) => ({ id: a.id, at: a.occurredAt.replace('T', ' ').slice(0, 16), by: a.actorId ? nameOf.get(a.actorId) ?? '—' : 'Système', action: a.type, target: a.farmId ? farms.find((f) => f.id === a.farmId)?.name ?? '' : '' })),
     ratings: [],

@@ -1,3 +1,4 @@
+import { http } from './http';
 import templates from '@/data/templates.json';
 import type { Batch, Farm, Membership, Role, SpeciesCode, SpeciesTemplate } from '@/types';
 
@@ -33,4 +34,12 @@ export function batchesOf(list: ApiBatch[]): Batch[] {
       params: { priceYoung: 0, priceFeed: 0, salePrice: 0, saleDay: t?.cycleDays ?? 45 },
     } as Batch;
   });
+}
+
+/** Les protocoles de référence vivent dans l'application ; leur validation par Open Numeric vit sur le serveur. */
+export async function templatesWithStatus(): Promise<SpeciesTemplate[]> {
+  try {
+    const status = await http<Array<{ code: string; version: number; validatedBy: string | null }>>('GET', '/production/template-status');
+    return staticTemplates.map((t) => { const s = status.find((x) => x.code === t.code); return s ? { ...t, version: s.version, validatedBy: s.validatedBy } : t; });
+  } catch { return staticTemplates; }
 }

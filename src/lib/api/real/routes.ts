@@ -3,7 +3,7 @@ import { match } from '../match';
 import { endpoints as e } from '../endpoints';
 import { http } from './http';
 import { setTokens } from './tokens';
-import { ApiBatch, ApiFarm, ApiMember, ApiUser, batchesOf, defaultSettings, farmOf, membershipOf, roleOf, speciesOf, speciesToApi, staticTemplates } from './mappers';
+import { ApiBatch, ApiFarm, ApiMember, ApiUser, batchesOf, defaultSettings, farmOf, membershipOf, roleOf, speciesOf, speciesToApi, staticTemplates, templatesWithStatus } from './mappers';
 import { addBatchEvent, addTreatment, loadDeaths, loadIncidents, loadTreatments, openIncident, updateIncident } from './health';
 import { announce, createGuide, createOwner, updateGuide, verifyGuide, loadPlatform, manageSubscription, rejectPayment, resolveAnnouncement, updatePlan, updateUser, verifyPayment } from './platform';
 import { loadFarmAudit } from './audit';
@@ -117,7 +117,7 @@ async function liveSnapshot(farmId: string) {
   return {
     farm: farmOf(farm, species), role, batches,
     events: [...deaths, ...journal, ...soldEvents], tasks, transactions: money.transactions, stock: stockData.stock, stockMoves: stockData.moves, treatments, incidents, notifications, payslips: money.payslips,
-    members, templates: staticTemplates, guides, progress, partners: partners.filter((p) => p.visible),
+    members, templates: await templatesWithStatus(), guides, progress, partners: partners.filter((p) => p.visible),
     subscription, aiMode: 'live', plan, locked, lockReason, announcements, aiMessages: await loadMessages(farmId, meUser.id), audit, seesMargin: owner,
   };
 }
@@ -173,7 +173,11 @@ const routes: Route[] = [
     return { user: publicUser(user), memberships: mine.map((f) => membershipOf(user.id, f)), farms: mine.map((f) => farmOf(f)) };
   }],
   ['GET', e.snapshot(':farmId'), ({ params }) => snapshot(params.farmId)],
-  ['GET', e.templates, async () => staticTemplates],
+  ['GET', e.templates, async () => templatesWithStatus()],
+  ['POST', e.platformTemplate(':code'), async ({ params, body }) => {
+    await http('POST', `/production/platform/templates/${params.code}/validate`, { validatedBy: String(body.validatedBy ?? '') });
+    return (await templatesWithStatus()).find((t) => t.code === params.code);
+  }],
   ['POST', e.farms, async ({ body }) => {
     const farm = await http<ApiFarm>('POST', '/farms', { name: String(body.name ?? ''), location: body.region ? String(body.region) : undefined });
     try {
