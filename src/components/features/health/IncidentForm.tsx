@@ -18,7 +18,7 @@ export function IncidentForm({ onDone }: { onDone: () => void }) {
   const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLSelectElement | HTMLTextAreaElement>) => setV({ ...v, [k]: e.target.value });
   return (
     <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); if (await run(() => operationService.openIncident(farm.id, { ...v, photo }), 'Signalement envoyé au responsable')) onDone(); }}>
-      <Field label="Lot concerné"><select className="field" value={v.batchId} onChange={set('batchId')}><option value="">Toute la ferme</option>{active.map((b) => <option key={b.id} value={b.id}>{b.code} · {b.building}</option>)}</select></Field>
+      <Field label="Lot concerné"><select className="field" value={v.batchId} onChange={set('batchId')}><option value="">Toute la ferme</option>{active.map((b) => <option key={b.id} value={b.id}>{b.code} · {b.name}</option>)}</select></Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Nature"><select className="field" value={v.type} onChange={set('type')}>{['Maladie', 'Mortalité', 'Panne d’eau', 'Panne électrique', 'Matériel cassé', 'Prédateur ou vol', 'Autre'].map((x) => <option key={x}>{x}</option>)}</select></Field>
         <Field label="Gravité"><select className="field" value={v.severity} onChange={set('severity')}><option value="normal">Normale</option><option value="urgent">Urgente</option></select></Field>

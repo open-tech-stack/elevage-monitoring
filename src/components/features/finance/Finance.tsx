@@ -55,7 +55,7 @@ export function Finance() {
             <Field label="Date"><input type="date" className="field" value={v.date} max={today()} onChange={set('date')} /></Field>
             {form === 'expense' && <Field label="Poste"><select className="field" value={v.category} onChange={set('category')}>{['Aliment', 'Animaux', 'Santé', 'Matériel', 'Énergie et eau', 'Salaires', 'Transport', 'Divers'].map((c) => <option key={c}>{c}</option>)}</select></Field>}
           </div>
-          <Field label="Lot"><select className="field" value={v.batchId} onChange={set('batchId')}><option value="">Charge générale</option>{batches.filter((b) => b.status === 'active').map((b) => <option key={b.id} value={b.id}>{b.code} · {b.building}</option>)}</select></Field>
+          <Field label="Lot"><select className="field" value={v.batchId} onChange={set('batchId')}><option value="">Charge générale</option>{batches.filter((b) => b.status === 'active').map((b) => <option key={b.id} value={b.id}>{b.code} · {b.name}</option>)}</select></Field>
           {form === 'income' && v.batchId && <Field label="Nombre de sujets vendus" hint="L’effectif du lot sera mis à jour."><input type="number" min="0" className="field" value={v.quantity} onChange={set('quantity')} /></Field>}
           <Button type="submit" className="w-full" loading={pending}>Enregistrer</Button>
         </form>

@@ -76,7 +76,7 @@ export function Health() {
       <Modal open={creating} onClose={() => setCreating(false)} title="Signaler un problème"><IncidentForm onDone={() => setCreating(false)} /></Modal>
       <Modal open={treating} onClose={() => setTreating(false)} title="Enregistrer un traitement">
         <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); if (await run(() => operationService.addTreatment(farm.id, { ...t, batchId: t.batchId || active[0]?.id }), 'Traitement enregistré')) setTreating(false); }}>
-          <Field label="Lot"><select className="field" value={t.batchId || active[0]?.id} onChange={set('batchId')}>{active.map((b) => <option key={b.id} value={b.id}>{b.code} · {b.building}</option>)}</select></Field>
+          <Field label="Lot"><select className="field" value={t.batchId || active[0]?.id} onChange={set('batchId')}>{active.map((b) => <option key={b.id} value={b.id}>{b.code} · {b.name}</option>)}</select></Field>
           <Field label="Produit (selon l’ordonnance)"><input className="field" value={t.product} onChange={set('product')} required /></Field>
           <Field label="Prescripteur"><input className="field" value={t.prescriber} onChange={set('prescriber')} required /></Field>
           <Field label="Délai d’attente avant vente (jours)" hint="Indiqué sur l’ordonnance ou la notice."><input type="number" min="0" className="field" value={t.withdrawalDays} onChange={set('withdrawalDays')} /></Field>

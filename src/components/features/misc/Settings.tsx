@@ -1,4 +1,5 @@
 'use client';
+import { realMode } from '@/lib/api/config';
 import { useState } from 'react';
 import { useFarm } from '@/context/FarmContext';
 import { useAuth } from '@/context/AuthContext';
@@ -19,7 +20,7 @@ export function AccountCard() {
       <p className="font-bold">{me?.user.name}</p><p className="text-sm text-muted">{me?.user.phone} · {role && roleLabel[role]}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button variant="secondary" onClick={toggle}>{theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'}</Button>
-        <Button variant="danger" onClick={() => confirm('Réinitialiser toutes les données de démonstration ?') && run(async () => resetDb(), 'Données réinitialisées')}>Réinitialiser la démo</Button>
+        {!realMode && <Button variant="danger" onClick={() => confirm('Réinitialiser toutes les données de démonstration ?') && run(async () => resetDb(), 'Données réinitialisées')}>Réinitialiser la démo</Button>}
       </div>
     </Card>
   );
@@ -39,8 +40,8 @@ function FarmSettings() {
           <Field label="Localité"><input className="field" value={v.region} onChange={(e) => setV({ ...v, region: e.target.value })} /></Field>
           {number('lateAfterHours', 'Tâche en retard après (heures)')}{number('lowStockDays', 'Alerte stock sous (jours)')}{number('mortalityAlertPct', 'Alerte mortalité (% par saisie)', 0.1)}
         </div>
-        {check('supervisorSeesMargin', 'Le superviseur voit les ventes et les marges')}
-        {check('gpsOnProof', 'Demander la position avec les preuves (prévu avec le backend)')}
+        {!realMode && <>{check('supervisorSeesMargin', 'Le superviseur voit les ventes et les marges')}
+        {check('gpsOnProof', 'Demander la position avec les preuves (prévu avec le backend)')}</>}
         <Button type="submit" loading={pending}>Enregistrer</Button>
       </form>
     </Card>

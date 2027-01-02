@@ -35,7 +35,7 @@ export function BatchDetail({ id }: { id: string }) {
   return (
     <>
       <Link href={`${base}/batches`} className="mb-3 flex items-center gap-1 text-sm font-semibold text-muted hover:text-fg"><ArrowLeft className="size-4" />Lots</Link>
-      <PageHeader title={`${batch.code} · ${batch.name}`} subtitle={`${speciesLabel[batch.species]} · ${batch.building} · démarré le ${fmtDate(batch.startDate, { day: 'numeric', month: 'long' })}`}
+      <PageHeader title={`${batch.code} · ${batch.name}`} subtitle={`${[speciesLabel[batch.species], batch.building].filter(Boolean).join(' · ')} · démarré le ${fmtDate(batch.startDate, { day: 'numeric', month: 'long' })}`}
         actions={!closed && <>
           <Button onClick={() => setAdding(true)}><Plus className="size-4" />Saisir</Button>
           {role === 'admin' && <Button variant="secondary" onClick={() => confirm(`Clôturer ${batch.code} ? Les tâches à venir seront supprimées.`) && run(() => farmService.closeBatch(batch.id), 'Lot clôturé')}><Lock className="size-4" />Clôturer</Button>}
@@ -44,7 +44,7 @@ export function BatchDetail({ id }: { id: string }) {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Présents" value={num(s.present)} hint={`${num(s.initial)} au départ · ${s.deaths} morts · ${s.sold} vendus`} />
         <Stat label="Mortalité" value={`${num(batch.summary?.mortalityPct ?? s.mortalityPct, 1)} %`} hint={`${s.sick} malade(s) signalé(s)`} />
-        <Stat label="Poids moyen" value={`${num(s.weightG)} g`} hint={closed ? 'Poids final' : `Objectif ${num(s.targetG)} g (${s.gapPct >= 0 ? '+' : ''}${num(s.gapPct, 1)} %)`} />
+        <Stat label="Poids moyen" value={`${num(s.weightG)} g`} hint={closed ? 'Poids final' : !s.weighed ? `Pas encore pesé · objectif ${num(s.targetG)} g` : `Objectif ${num(s.targetG)} g (${s.gapPct >= 0 ? '+' : ''}${num(s.gapPct, 1)} %)`} />
         {closed ? <Stat label="Indice de consommation" value={num(batch.summary?.fcr ?? 0, 2)} /> : <Stat label={`Jour ${s.day} sur ${batch.params.saleDay}`} value={fmtDate(s.saleDate)} hint="Sortie prévue" />}
       </div>
       <div className="mt-4">

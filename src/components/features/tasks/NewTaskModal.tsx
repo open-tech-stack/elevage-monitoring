@@ -25,7 +25,7 @@ export function NewTaskModal({ open, onClose, date = today() }: { open: boolean;
         <Field label="Consigne"><textarea className="field" rows={2} value={form.description} onChange={set('description')} /></Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Catégorie"><select className="field" value={form.category} onChange={set('category')}>{Object.entries(categoryLabel).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
-          <Field label="Lot"><select className="field" value={form.batchId} onChange={set('batchId')}><option value="">Toute la ferme</option>{batches.filter((b) => b.status === 'active').map((b) => <option key={b.id} value={b.id}>{b.code} · {b.building}</option>)}</select></Field>
+          <Field label="Lot"><select className="field" value={form.batchId} onChange={set('batchId')}><option value="">Toute la ferme</option>{batches.filter((b) => b.status === 'active').map((b) => <option key={b.id} value={b.id}>{b.code} · {b.name}</option>)}</select></Field>
           <Field label="Date"><input type="date" className="field" value={form.date} min={today()} onChange={set('date')} required /></Field>
           <Field label="Heure"><input type="time" className="field" value={form.time} onChange={set('time')} required /></Field>
           <Field label="Répéter"><select className="field" value={form.repeatDays} onChange={set('repeatDays')}><option value="0">Une fois</option><option value="1">Chaque jour</option><option value="7">Chaque semaine</option><option value="14">Toutes les 2 semaines</option></select></Field>

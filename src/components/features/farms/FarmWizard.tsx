@@ -100,7 +100,8 @@ export function FarmWizard() {
       </div>
       <div className="mt-4 flex justify-between gap-2">
         <Button variant="secondary" onClick={() => (step ? setStep(step - 1) : router.push(farmId ? '/' : '/login'))}><ArrowLeft className="size-4" />Retour</Button>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
+          {!canNext && <span className="text-xs text-muted">{step === 0 ? 'Indiquez le nom et la localité.' : 'Choisissez au moins un élevage.'}</span>}
           {step > 1 && step < steps.length - 1 && <Button variant="ghost" onClick={() => setStep(step + 1)}>Passer</Button>}
           {step < steps.length - 1 ? <Button disabled={!canNext} onClick={() => setStep(step + 1)}>Continuer<ArrowRight className="size-4" /></Button> : <Button loading={pending} disabled={!!created} onClick={create}><Check className="size-4" />Créer la ferme</Button>}
         </div>

@@ -1,6 +1,7 @@
 import type { Task, TaskCategory, TaskProof, TaskStatus } from '@/types';
 import { ApiError } from '../errors';
 import { http } from './http';
+import { today } from '@/lib/date';
 
 /** Tâche telle que la renvoie le service « tasks ». */
 export interface ApiTask {
@@ -28,7 +29,8 @@ function statusOf(t: ApiTask): TaskStatus {
     case 'SUBMITTED': return 'submitted';
     case 'REJECTED': return 'rejected';
     case 'POSTPONE_REQUESTED': return 'postpone';
-    default: return t.overdue ? 'missed' : 'todo';
+    // « Ratée » = jour passé. Une tâche du jour dont l'heure est dépassée reste à faire (l'écran la marque « en retard »).
+    default: return t.overdue && dayOf(t.dueAt) < today() ? 'missed' : 'todo';
   }
 }
 

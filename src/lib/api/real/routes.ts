@@ -81,7 +81,7 @@ async function liveSnapshot(farmId: string) {
   ]);
   const progress = await loadProgress(meUser.id);
   const audit = farm.myRole === 'OWNER' ? await loadFarmAudit(farmId).catch(() => []) : [];
-  const money = await loadMoney(farmId, farm.myRole === 'OWNER', farm.ownerId).catch(() => ({ transactions: [], payslips: [] }));
+  const money = farm.myRole === 'AGENT' ? { transactions: [], payslips: [] } : await loadMoney(farmId, farm.myRole === 'OWNER', farm.ownerId).catch(() => ({ transactions: [], payslips: [] }));
   // Les animaux vendus (service finance, quantités seules) réduisent l'effectif vivant du lot.
   const soldRows = await http<{ batches: Array<{ batchId: string; sold: number }> }>('GET', `/finance/sold-animals?farmId=${farmId}`).then((r) => r.batches ?? []).catch(() => []);
   const soldEvents = soldRows.filter((r) => r.sold > 0).map((r) => ({ id: `sold-${r.batchId}`, farmId, batchId: r.batchId, type: 'sale' as const, quantity: r.sold, date: today(), time: '00:00', by: farm.ownerId, note: 'Ventes enregistrées' }));
@@ -125,8 +125,29 @@ async function liveSnapshot(farmId: string) {
 async function createBatch(farmId: string, b: Record<string, any>, { protocol = true } = {}) {
   const created = await http<ApiBatch>('POST', `/farms/${farmId}/batches`, { species: speciesToApi(b.species), name: String(b.name || 'Nouveau lot'), initialCount: Math.round(Number(b.initialCount)), startedOn: b.startDate || today() });
   batchFarm.set(created.id, farmId); batchSpecies.set(created.id, created.species);
+  if (b.building || b.saleDay || b.salePrice || b.priceFeed || b.priceYoung) await updateBatch(created.id, { building: b.building, params: { saleDay: b.saleDay, salePrice: b.salePrice, priceFeed: b.priceFeed, priceYoung: b.priceYoung } }).catch(() => undefined);
   if (protocol) await applyProtocol(farmId, created.id, created.species);
-  return batchesOf([created])[0];
+  return batchesOf([{ ...created, building: b.building, saleDay: b.saleDay, salePrice: b.salePrice, priceFeed: b.priceFeed, priceYoung: b.priceYoung }])[0];
+}
+/** Hypothèses du lot (enregistrées sur le serveur) et heures des tâches quotidiennes à venir. */
+async function updateBatch(id: string, b: Record<string, any>) {
+  const farmId = batchFarm.get(id); if (!farmId) throw new ApiError(404, 'Lot introuvable. Rechargez la page.');
+  if (b.building !== undefined) await http('PATCH', `/farms/${farmId}/batches/${id}`, { building: String(b.building ?? '') });
+  if (b.params) {
+    const n = (v: unknown) => Math.max(0, Math.round(Number(v) || 0));
+    const p = b.params as Record<string, unknown>;
+    await http('PATCH', `/farms/${farmId}/batches/${id}`, { saleDay: Math.max(1, n(p.saleDay)), salePrice: n(p.salePrice), priceFeed: n(p.priceFeed), priceYoung: n(p.priceYoung) });
+  }
+  if (b.times) {
+    const species = speciesOf(batchSpecies.get(id) ?? 'BROILER');
+    const titles = new Map((staticTemplates.find((t) => t.code === species)?.schedule ?? []).map((s) => [s.title, String((b.times as Record<string, string>)[s.key] ?? '')]));
+    const day = today();
+    for (const t of await loadTasks(farmId)) {
+      const time = titles.get(t.title);
+      if (t.batchId === id && t.date > day && t.status === 'todo' && time && time !== t.time) await updateTask(t.id, { time });
+    }
+  }
+  return { ok: true };
 }
 const memberRef = (id: string) => { const m = memberFarm.get(id); if (!m) throw new ApiError(404, 'Membre introuvable'); return m; };
 async function updateMember(id: string, b: Record<string, any>) {
@@ -238,6 +259,13 @@ const routes: Route[] = [
   ['PATCH', e.platformUser(':id'), ({ params, body }) => updateUser(params.id, body)],
   ['POST', e.platformAnnouncements, ({ body }) => announce(body)],
   ['PATCH', e.platformAnnouncement(':id'), ({ params, body }) => resolveAnnouncement(params.id, !!body.active)],
+  ['PATCH', '/batches/:id', ({ params, body }) => updateBatch(params.id, body)],
+  ['PATCH', e.farmSettings(':farmId'), async ({ params, body }) => {
+    const n = (v: unknown, d: number) => (Number.isFinite(Number(v)) ? Number(v) : d);
+    await http('PATCH', `/farms/${params.farmId}`, { name: body.name ? String(body.name) : undefined, location: body.region !== undefined ? String(body.region) : undefined,
+      lateAfterHours: Math.round(n(body.lateAfterHours, 2)), lowStockDays: Math.max(1, Math.round(n(body.lowStockDays, 3))), mortalityAlertPct: Math.max(0.1, n(body.mortalityAlertPct, 5)), supervisorSeesMargin: !!body.supervisorSeesMargin });
+    return { ok: true };
+  }],
   ['PATCH', e.member(':id'), ({ params, body }) => updateMember(params.id, body)],
   ['POST', e.memberCode(':id'), ({ params }) => memberCode(params.id)],
   ['POST', e.partnerContact(':id'), ({ params }) => contactPartner(params.id)],

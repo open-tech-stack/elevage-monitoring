@@ -17,7 +17,7 @@ export function BatchCard({ batch }: { batch: Batch }) {
     <Link href={`${base}/batches/${batch.id}`} className="animate-in block rounded-2xl border border-line bg-surface p-4 hover:-translate-y-0.5 hover:border-primary hover:shadow-md">
       <div className="flex items-center gap-3">
         <span className={`grid size-11 place-items-center rounded-xl ${batch.species === 'catfish' ? 'bg-info-soft text-info' : 'bg-accent-soft text-accent'}`}><Icon className="size-6" /></span>
-        <div className="min-w-0 flex-1"><p className="truncate font-bold">{batch.code} · {batch.name}</p><p className="truncate text-xs text-muted">{speciesLabel[batch.species]} · {batch.building}</p></div>
+        <div className="min-w-0 flex-1"><p className="truncate font-bold">{batch.code} · {batch.name}</p><p className="truncate text-xs text-muted">{[speciesLabel[batch.species], batch.building].filter(Boolean).join(" · ")}</p></div>
         <Badge tone={closed ? 'neutral' : 'primary'}>{closed ? 'Clôturé' : `Jour ${s.day}`}</Badge>
       </div>
       <dl className="mt-3 grid grid-cols-3 gap-2 text-center">

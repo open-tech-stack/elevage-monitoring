@@ -108,7 +108,7 @@ export function TaskDetail({ id }: { id: string }) {
       <Card>
         <div className="flex flex-wrap items-center gap-2"><Badge tone={statusMeta[task.status].tone}>{statusMeta[task.status].label}</Badge><Badge>{categoryLabel[task.category]}</Badge>{task.critical && <Badge tone="danger">Critique</Badge>}{task.proofRequired && <Badge tone="info">Preuve demandée</Badge>}</div>
         <h1 className="mt-3 text-xl font-extrabold">{task.title}</h1>
-        <p className="mt-1 text-sm text-muted">{fmtDate(task.date, { weekday: 'long', day: 'numeric', month: 'long' })} à {task.time} · {lot ? `${lot.code} · ${lot.building}` : 'Ferme'} · {userName(task.assigneeId)}</p>
+        <p className="mt-1 text-sm text-muted">{fmtDate(task.date, { weekday: 'long', day: 'numeric', month: 'long' })} à {task.time} · {lot ? `${lot.code} · ${lot.name}` : 'Ferme'} · {userName(task.assigneeId)}</p>
         {task.description && <p className="mt-3 text-sm">{task.description}</p>}
         {task.plannedKg && <p className="mt-3 rounded-xl bg-accent-soft p-3 text-sm font-semibold text-accent">Ration prévue : {task.plannedKg} kg</p>}
         {guide && <Link href={`${base}/guides/${guide.id}`} className="mt-3 flex items-center gap-2 text-sm font-semibold text-primary hover:underline"><BookOpen className="size-4" />Comment faire : {guide.title}</Link>}

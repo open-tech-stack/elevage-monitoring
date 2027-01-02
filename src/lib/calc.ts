@@ -35,8 +35,8 @@ export function batchStats(batch: Batch, events: BatchEvent[], template: Species
   const targetG = targetWeight(template, lastWeighing ? dayOfCycle(batch, lastWeighing.date) : day);
   const rate = weightG < 45 ? 0.08 : weightG < 160 ? 0.03 : 0.022;
   return {
-    ...h, day, weightG, targetG, biomassKg,
-    gapPct: targetG ? ((weightG - targetG) / targetG) * 100 : 0,
+    ...h, day, weightG, targetG, biomassKg, weighed: !!lastWeighing || !!batch.summary,
+    gapPct: targetG && (lastWeighing || batch.summary) ? ((weightG - targetG) / targetG) * 100 : 0,
     rationKg: batch.species === 'catfish' ? biomassKg * rate : undefined,
     saleDate: addDays(batch.startDate, batch.params.saleDay - 1),
     progress: batch.status === 'closed' ? 100 : Math.max(0, Math.min(100, (dayOfCycle(batch) / batch.params.saleDay) * 100)),
@@ -84,7 +84,9 @@ export function farmScore(tasks: Task[], batches: Batch[], events: BatchEvent[],
   return { total: Math.round((parts.reduce((a, p) => a + p.value, 0) / max) * 100), parts };
 }
 
-export const finance = (tx: Transaction[]) => {
+/** Les dépenses « à valider » ne comptent pas encore : le propriétaire ne les a pas acceptées. */
+export const finance = (all: Transaction[]) => {
+  const tx = all.filter((t) => t.status !== 'pending');
   const income = tx.filter((t) => t.type === 'income').reduce((a, t) => a + t.paid, 0);
   const expense = tx.filter((t) => t.type === 'expense').reduce((a, t) => a + t.paid, 0);
   const receivable = tx.filter((t) => t.type === 'income').reduce((a, t) => a + t.amount - t.paid, 0);
